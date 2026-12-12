@@ -12,13 +12,21 @@
 
 <br>
 
-<img src="design/screens/Discover.png" height="520" alt="Discover: картина дня и лента">
+<img src="docs/screenshots/discover_light.jpg" width="230" alt="Discover, светлая тема">
 &nbsp;&nbsp;
-<img src="design/screens/Detail%202.png" height="520" alt="Страница картины в её цветах">
+<img src="docs/screenshots/artwork_light.jpg" width="230" alt="Страница картины, светлая тема">
 &nbsp;&nbsp;
-<img src="design/screens/Collections.png" height="520" alt="Личные коллекции">
+<img src="docs/screenshots/collections_light.jpg" width="230" alt="Коллекции, светлая тема">
 
-<sub>Макеты дизайна</sub>
+<br>
+
+<img src="docs/screenshots/discover_dark.jpg" width="230" alt="Discover, тёмная тема">
+&nbsp;&nbsp;
+<img src="docs/screenshots/artwork_dark.jpg" width="230" alt="Страница картины, тёмная тема">
+&nbsp;&nbsp;
+<img src="docs/screenshots/collections_dark.jpg" width="230" alt="Коллекции, тёмная тема">
+
+<sub>Discover, страница картины и коллекции в светлой и тёмной теме. Снято на Android-телефоне.</sub>
 
 </div>
 
