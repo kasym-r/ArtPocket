@@ -39,6 +39,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   /// Picks a new artwork of the day now.
   Future<void> runNow() => _scheduler.runNow();
 
+  /// Our own permission sheet is offered only once, on the first launch.
+  bool get shouldOfferPermission => !state.permissionAsked;
+
   /// Shows the Android dialog. Returns true if the user allowed it.
   Future<bool> requestNotificationPermission() async {
     await markPermissionAsked();

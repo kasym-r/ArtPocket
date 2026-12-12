@@ -27,6 +27,10 @@ class SearchNotifier extends Notifier<SearchState> {
     return const SearchIdle();
   }
 
+  /// The text that is searched for, without spaces at the ends. The screen
+  /// shows it in its field, e.g. after a topic chip in Discover.
+  String get query => _query;
+
   /// Called on every change of the text field.
   void onQueryChanged(String text) {
     if (!_changeQuery(text)) return;
