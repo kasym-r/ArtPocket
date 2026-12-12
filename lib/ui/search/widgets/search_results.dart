@@ -1,8 +1,7 @@
 import 'package:artpocket/data/models/artwork.dart';
-import 'package:artpocket/di/router.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
+import 'package:artpocket/ui/widgets/artwork_hero.dart';
 import 'package:artpocket/ui/widgets/artwork_row.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A lazy list of found artworks: only the rows near the screen are built.
@@ -58,7 +57,8 @@ class SearchResults extends StatelessWidget {
               return ArtworkRow(
                 key: ValueKey(artwork.id),
                 artwork: artwork,
-                onTap: () => context.push(AppRoutes.artwork(artwork.id)),
+                heroTag: artworkHeroTag(artwork, HeroSource.search),
+                onTap: () => context.openArtwork(artwork, HeroSource.search),
               );
             },
           ),

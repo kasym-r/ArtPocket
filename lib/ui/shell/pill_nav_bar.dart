@@ -60,10 +60,14 @@ class PillNavBar extends StatelessWidget {
               spacing: AppSpacing.sm,
               children: [
                 for (var index = 0; index < navDestinations.length; index++)
-                  _NavItem(
-                    destination: navDestinations[index],
-                    selected: index == selectedIndex,
-                    onTap: () => onSelected(index),
+                  // Only the selected tab has a label that can get shorter.
+                  Flexible(
+                    flex: index == selectedIndex ? 1 : 0,
+                    child: _NavItem(
+                      destination: navDestinations[index],
+                      selected: index == selectedIndex,
+                      onTap: () => onSelected(index),
+                    ),
                   ),
               ],
             ),
@@ -120,11 +124,17 @@ class _NavItem extends StatelessWidget {
                 size: AppSizes.navIcon,
                 color: foreground,
               ),
+              // On a narrow phone with large text the label ends in "…"
+              // instead of pushing the bar off the screen.
               if (selected)
-                Text(
-                  destination.label,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: foreground,
+                Flexible(
+                  child: Text(
+                    destination.label,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: foreground,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
             ],

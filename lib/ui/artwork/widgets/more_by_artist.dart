@@ -1,10 +1,9 @@
 import 'package:artpocket/data/models/artwork.dart';
-import 'package:artpocket/di/router.dart';
 import 'package:artpocket/ui/artwork/artwork_notifier.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
+import 'package:artpocket/ui/widgets/artwork_hero.dart';
 import 'package:artpocket/ui/widgets/artwork_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Size of one small card in the row.
@@ -73,7 +72,7 @@ class _SmallCard extends StatelessWidget {
       label: artwork.title,
       excludeSemantics: true,
       child: InkWell(
-        onTap: () => context.push(AppRoutes.artwork(artwork.id)),
+        onTap: () => context.openArtwork(artwork, HeroSource.moreBy),
         borderRadius: const BorderRadius.all(Radius.circular(AppRadius.md)),
         child: SizedBox(
           width: _cardWidth,
@@ -81,13 +80,16 @@ class _SmallCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.xs,
             children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(AppRadius.md),
-                ),
-                child: AspectRatio(
-                  aspectRatio: _imageRatio,
-                  child: ArtworkImage(artwork: artwork),
+              ArtworkHero(
+                tag: artworkHeroTag(artwork, HeroSource.moreBy),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.all(
+                    Radius.circular(AppRadius.md),
+                  ),
+                  child: AspectRatio(
+                    aspectRatio: _imageRatio,
+                    child: ArtworkImage(artwork: artwork),
+                  ),
                 ),
               ),
               Text(

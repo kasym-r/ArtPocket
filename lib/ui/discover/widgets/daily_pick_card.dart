@@ -1,9 +1,8 @@
 import 'package:artpocket/data/models/artwork.dart';
-import 'package:artpocket/di/router.dart';
 import 'package:artpocket/ui/collections/widgets/artwork_save_button.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
+import 'package:artpocket/ui/widgets/artwork_hero.dart';
 import 'package:artpocket/ui/widgets/artwork_image.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How far the gradient under the text reaches up, in logical pixels.
@@ -51,13 +50,16 @@ class DailyPickCard extends StatelessWidget {
             label: '$when: ${describeArtwork(artwork)}',
             excludeSemantics: true,
             child: GestureDetector(
-              onTap: () => context.push(AppRoutes.artwork(artwork.id)),
+              onTap: () => context.openArtwork(artwork, HeroSource.daily),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  ArtworkImage(
-                    artwork: artwork,
-                    width: ArtworkImageWidth.large,
+                  ArtworkHero(
+                    tag: artworkHeroTag(artwork, HeroSource.daily),
+                    child: ArtworkImage(
+                      artwork: artwork,
+                      width: ArtworkImageWidth.large,
+                    ),
                   ),
                   Align(
                     alignment: Alignment.bottomCenter,

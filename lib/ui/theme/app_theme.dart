@@ -94,7 +94,18 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         shape: pill,
         side: BorderSide(color: scheme.outline),
-        labelStyle: textTheme.labelLarge,
+        // The selected chip is a filled pill, as in design/screens/Search.png.
+        selectedColor: scheme.primary,
+        checkmarkColor: scheme.onPrimary,
+        // Explicit colours: without them the light theme drew white text on
+        // a white chip (found by the contrast test).
+        labelStyle: textTheme.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? scheme.onPrimary
+                : scheme.onSurface,
+          ),
+        ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,

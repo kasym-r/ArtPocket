@@ -2,6 +2,7 @@ import 'package:artpocket/data/models/artwork.dart';
 import 'package:artpocket/di/router.dart';
 import 'package:artpocket/ui/collections/widgets/artwork_save_button.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
+import 'package:artpocket/ui/widgets/artwork_hero.dart';
 import 'package:artpocket/ui/widgets/artwork_image.dart';
 import 'package:artpocket/ui/widgets/glass_button.dart';
 import 'package:go_router/go_router.dart';
@@ -16,9 +17,10 @@ const _fadeHeight = 80.0;
 /// The image edge to edge, fading into the page, with glass Back and Save
 /// buttons on top. A tap on the image opens the zoom viewer.
 class ArtworkHeader extends StatelessWidget {
-  const ArtworkHeader({required this.artwork, super.key});
+  const ArtworkHeader({required this.artwork, this.heroTag, super.key});
 
   final Artwork artwork;
+  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +41,12 @@ class ArtworkHeader extends StatelessWidget {
             excludeSemantics: true,
             child: GestureDetector(
               onTap: () => context.push(AppRoutes.artworkViewer(artwork.id)),
-              child: ArtworkImage(
-                artwork: artwork,
-                width: ArtworkImageWidth.large,
+              child: ArtworkHero(
+                tag: heroTag,
+                child: ArtworkImage(
+                  artwork: artwork,
+                  width: ArtworkImageWidth.large,
+                ),
               ),
             ),
           ),

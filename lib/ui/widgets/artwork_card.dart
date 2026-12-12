@@ -1,15 +1,24 @@
 import 'package:artpocket/data/models/artwork.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
+import 'package:artpocket/ui/widgets/artwork_hero.dart';
 import 'package:artpocket/ui/widgets/artwork_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// An artwork in a masonry grid: the image in its true proportions, then
 /// the artist and the title in italic serif.
 class ArtworkCard extends StatelessWidget {
-  const ArtworkCard({required this.artwork, required this.onTap, super.key});
+  const ArtworkCard({
+    required this.artwork,
+    required this.onTap,
+    this.heroTag,
+    super.key,
+  });
 
   final Artwork artwork;
   final VoidCallback onTap;
+
+  /// The image flies to the artwork page under this tag.
+  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -23,13 +32,16 @@ class ArtworkCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.all(
-                Radius.circular(AppRadius.lg),
-              ),
-              child: AspectRatio(
-                aspectRatio: artwork.displayRatio,
-                child: ArtworkImage(artwork: artwork),
+            ArtworkHero(
+              tag: heroTag,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(AppRadius.lg),
+                ),
+                child: AspectRatio(
+                  aspectRatio: artwork.displayRatio,
+                  child: ArtworkImage(artwork: artwork),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),

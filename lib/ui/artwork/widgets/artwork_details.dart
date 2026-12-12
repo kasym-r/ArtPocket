@@ -8,16 +8,21 @@ import 'package:material_ui/material_ui.dart';
 /// The loaded artwork page: image, attribution, the save button, the
 /// description and other works by the same artist.
 class ArtworkDetails extends StatelessWidget {
-  const ArtworkDetails({required this.artwork, super.key});
+  const ArtworkDetails({required this.artwork, this.heroTag, super.key});
 
   final Artwork artwork;
+
+  /// The tag of the list image that flies into the header.
+  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return CustomScrollView(
       slivers: [
-        SliverToBoxAdapter(child: ArtworkHeader(artwork: artwork)),
+        SliverToBoxAdapter(
+          child: ArtworkHeader(artwork: artwork, heroTag: heroTag),
+        ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.pageMargin,

@@ -6,6 +6,7 @@ import 'package:artpocket/ui/discover/discover_screen.dart';
 import 'package:artpocket/ui/search/search_screen.dart';
 import 'package:artpocket/ui/settings/settings_screen.dart';
 import 'package:artpocket/ui/shell/app_shell.dart';
+import 'package:artpocket/ui/widgets/artwork_hero.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +61,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/artwork/:$_idParameter',
         parentNavigatorKey: rootNavigatorKey,
         redirect: _redirectIfBadId,
-        builder: (context, state) => ArtworkScreen(artworkId: _idOf(state)),
+        builder: (context, state) =>
+            ArtworkScreen(artworkId: _idOf(state), link: _linkOf(state)),
         routes: [
           // The image alone, full screen, with zoom.
           GoRoute(
@@ -98,6 +100,13 @@ String? _redirectIfBadId(BuildContext context, GoRouterState state) {
   final id = int.tryParse(state.pathParameters[_idParameter] ?? '');
   return id == null ? AppRoutes.discover : null;
 }
+
+/// The artwork a list passed on tap. A typed address has none, and then the
+/// page simply loads without a Hero.
+ArtworkLink? _linkOf(GoRouterState state) => switch (state.extra) {
+  ArtworkLink link when link.artwork.id == _idOf(state) => link,
+  _ => null,
+};
 
 /// Safe after [_redirectIfBadId] checked the id.
 int _idOf(GoRouterState state) =>

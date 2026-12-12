@@ -76,9 +76,12 @@ class _AppShellState extends ConsumerState<AppShell> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                PillNavBar(
-                  selectedIndex: widget.navigationShell.currentIndex,
-                  onSelected: _selectTab,
+                // Never wider than the screen.
+                Flexible(
+                  child: PillNavBar(
+                    selectedIndex: widget.navigationShell.currentIndex,
+                    onSelected: _selectTab,
+                  ),
                 ),
               ],
             ),

@@ -1,14 +1,13 @@
 import 'package:artpocket/data/models/collection.dart';
-import 'package:artpocket/di/router.dart';
 import 'package:artpocket/ui/collections/collections_providers.dart';
 import 'package:artpocket/ui/collections/widgets/note_sheet.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
 import 'package:artpocket/ui/widgets/artwork_card.dart';
+import 'package:artpocket/ui/widgets/artwork_hero.dart';
 import 'package:artpocket/ui/widgets/failure_text.dart';
 import 'package:artpocket/ui/widgets/state_views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _columns = 2;
@@ -78,7 +77,8 @@ class _EntryCard extends StatelessWidget {
       children: [
         ArtworkCard(
           artwork: artwork,
-          onTap: () => context.push(AppRoutes.artwork(artwork.id)),
+          heroTag: artworkHeroTag(artwork, HeroSource.collection),
+          onTap: () => context.openArtwork(artwork, HeroSource.collection),
         ),
         if (note != null)
           Padding(

@@ -5,6 +5,7 @@ import 'package:artpocket/ui/artwork/widgets/artwork_details.dart';
 import 'package:artpocket/ui/artwork/widgets/artwork_skeleton.dart';
 import 'package:artpocket/ui/theme/app_motion.dart';
 import 'package:artpocket/ui/theme/app_theme.dart';
+import 'package:artpocket/ui/widgets/artwork_hero.dart';
 import 'package:artpocket/ui/widgets/failure_text.dart';
 import 'package:artpocket/ui/widgets/state_views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,13 +15,19 @@ import 'package:material_ui/material_ui.dart';
 /// One artwork, opened by the route `/artwork/:id`. The page is tinted with
 /// the artwork's own colour once it has loaded.
 class ArtworkScreen extends ConsumerWidget {
-  const ArtworkScreen({required this.artworkId, super.key});
+  const ArtworkScreen({required this.artworkId, this.link, super.key});
 
   final int artworkId;
+
+  /// The artwork the tapped list already had. While the database is read,
+  /// the page shows it, so the Hero image has somewhere to land.
+  final ArtworkLink? link;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final artwork = ref.watch(artworkProvider(artworkId));
+    // A local copy, so Dart knows it stays non-null after the check.
+    final preview = link;
     final brightness = Theme.of(context).brightness;
     return AnimatedTheme(
       // Fades from the normal theme to the artwork's colours. Both sides are
@@ -29,17 +36,26 @@ class ArtworkScreen extends ConsumerWidget {
         AsyncData(:final value) => AppTheme.forArtwork(value, brightness),
         _ => AppTheme.forBrightness(brightness),
       },
-      duration: AppMotion.surfaceEnter,
+      // With animations off in Android, the colour changes at once.
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppMotion.surfaceEnter,
       curve: AppMotion.surfaceEnterCurve,
       child: switch (artwork) {
         AsyncData(:final value) => Scaffold(
-          body: ArtworkDetails(artwork: value),
+          body: ArtworkDetails(artwork: value, heroTag: link?.heroTag),
         ),
         AsyncError(:final error) => Scaffold(
           appBar: AppBar(),
           body: _ArtworkFailure(
             failure: toFailure(error),
             onRetry: ref.read(artworkProvider(artworkId).notifier).retry,
+          ),
+        ),
+        _ when preview != null => Scaffold(
+          body: ArtworkDetails(
+            artwork: preview.artwork,
+            heroTag: preview.heroTag,
           ),
         ),
         _ => Scaffold(appBar: AppBar(), body: const ArtworkSkeleton()),

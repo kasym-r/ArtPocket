@@ -1,9 +1,8 @@
 import 'package:artpocket/data/models/artwork.dart';
-import 'package:artpocket/di/router.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
 import 'package:artpocket/ui/widgets/artwork_card.dart';
+import 'package:artpocket/ui/widgets/artwork_hero.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Two columns of artworks in their true proportions, like a gallery wall.
@@ -30,8 +29,9 @@ class ArtworkGrid extends StatelessWidget {
             // Keeps each card's state with its artwork when the list changes.
             key: ValueKey(artwork.id),
             artwork: artwork,
-            // push, not go: Back returns to the same place in the feed.
-            onTap: () => context.push(AppRoutes.artwork(artwork.id)),
+            heroTag: artworkHeroTag(artwork, HeroSource.grid),
+            // A push, not go: Back returns to the same place in the feed.
+            onTap: () => context.openArtwork(artwork, HeroSource.grid),
           );
         },
       ),
