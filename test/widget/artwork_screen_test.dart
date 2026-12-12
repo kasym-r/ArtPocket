@@ -68,7 +68,7 @@ void main() {
       () => CollectionRepository(db).create(name: 'Quiet water'),
     );
     await pumpArtwork(tester, 1);
-    expect(find.byIcon(Icons.bookmark_border), findsOneWidget);
+    expect(find.bySemanticsLabel('Save'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Add to collection'));
     await tester.tap(find.text('Add to collection'));
@@ -83,7 +83,7 @@ void main() {
       find.byType(CheckboxListTile),
     );
     expect(checkbox.value, isTrue);
-    expect(find.byIcon(Icons.bookmark), findsOneWidget);
+    expect(find.bySemanticsLabel('Saved'), findsOneWidget);
     await closeTestDatabase(tester, db);
   });
 }
