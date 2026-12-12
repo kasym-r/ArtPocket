@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Lilies — ArtPocket</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101418',
+        'on-surface': '#F2F0EB',
+        'surface-container-low': '#14191E',
+        'surface-container': '#1A2026',
+        'surface-container-high': '#222930',
+        'on-surface-variant': '#A7AEB5',
+        'on-surface-reading': '#D9D6CF',
+        'outline': '#2A323A',
+        'primary': '#F2F0EB',
+        'on-primary': '#101418',
+        'secondary': '#1A2026',
+        'on-secondary': '#F2F0EB',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'light-surface': '#F6F4EF',
+        'light-surface-container-low': '#EFECE6',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#E8E4DC',
+        'light-on-surface': '#1B1E22',
+        'light-on-surface-variant': '#5E646B',
+        'light-on-surface-reading': '#343940',
+        'light-outline': '#DEDAD2',
+        'light-primary': '#1B1E22',
+        'light-on-primary': '#F6F4EF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Newsreader"', 'sans-serif'],
+        'editorial': ['"Newsreader"', 'sans-serif'],
+        'body': ['"Schibsted Grotesk"', 'sans-serif'],
+        'label': ['"Schibsted Grotesk"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '39px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '25px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'title-lg': ['19px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'editorial-prose': ['17px', { lineHeight: '1.6', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Schibsted+Grotesk:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --art-bg: #0D1B21;
+      --art-surface: #13262E;
+      --art-tint: #93BFC9;
+      --art-on-tint: #0D1B21;
+      --art-divider: rgba(147, 191, 201, 0.22);
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body style="background-color: var(--art-bg);" class="text-on-surface font-body antialiased">
+
+  <div style="background-color: var(--art-bg);" class="min-h-[884px] w-full max-w-md mx-auto relative flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top 60% Edge-to-Edge Artwork Hero -->
+    <div class="relative w-full h-[510px] overflow-hidden">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcxeKRRG9URJOUj10B8qPH7dyL5VKTtyeKjiIS4tp1hlQEHehiiBJvdgDz4K3B9qpbZZeI8ri5M6E3w6Io_QRfvMILag8c92kaEKteGywJjq4mLBSizt7dVPy6aMax71RyYs4eo76exCKbHrL9sfnD7MZP3dp1xQegfR2jEsbOjbg3wRg5F7_PUucYMJ0h1xjyiic9FtKKhOz920640nKlTe1RC-Q5PEvJz-zZSen_KhzL47uPnoC8jis5uw" alt="Water Lilies by Claude Monet" class="w-full h-full object-cover scale-110">
+
+      <!-- Bottom fade into artwork-tinted background -->
+      <div style="background: linear-gradient(to top, var(--art-bg) 0%, rgba(13, 27, 33, 0.55) 45%, transparent 100%);" class="absolute inset-x-0 bottom-0 h-44 pointer-events-none"></div>
+
+      <!-- Floating Glass Controls -->
+      <header class="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-page-margin pt-gutter-lg">
+        <!-- COMPONENT: button-icon -->
+        <a href="../discover/Discover.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Discover" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container/60 backdrop-blur-xl border border-outline text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+
+        <!-- COMPONENT: button-icon -->
+        <button id="bookmark-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-pressed="false" aria-label="Save artwork" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container/60 backdrop-blur-xl border border-outline text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span id="bookmark-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+        </button>
+      </header>
+    </div>
+
+    <!-- Artwork Metadata & Editorial Story -->
+    <main class="flex-1 flex flex-col gap-gutter-xl px-page-margin pb-section -mt-gutter-md relative z-10">
+
+      <!-- Attribution & Title Block -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <p data-design-text-token="title-sm" class="font-body font-medium text-title-sm text-on-surface">
+            Claude Monet
+          </p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            French, 1840–1926
+          </p>
+        </div>
+
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance mt-gutter-xs">
+          <span class="italic">Water Lilies</span><span class="not-italic">, 1906</span>
+        </h1>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          Oil on canvas
+        </p>
+      </section>
+
+      <!-- Full-Width Tinted Pill CTA -->
+      <!-- COMPONENT: button-artwork-tinted-monet -->
+      <button id="add-collection-btn" data-component-id="button-artwork-tinted-monet" data-component-type="button" data-component-variant="primary" type="button" style="background-color: var(--art-tint); color: var(--art-on-tint);" class="w-full inline-flex items-center justify-center rounded-full px-gutter-xl py-gutter-md transition-opacity duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span id="add-collection-label" data-design-text-token="label-lg" class="font-label font-semibold text-label-lg">Add to collection</span>
+      </button>
+
+      <!-- Thin Tinted Divider -->
+      <hr style="border-color: var(--art-divider);" class="border-t my-gutter-xs">
+
+      <!-- 3-Paragraph Description in Bodoni Moda 17px / 1.5 -->
+      <section aria-label="Curatorial note" class="flex flex-col gap-gutter-lg max-w-prose">
+        <p data-design-text-token="editorial-prose" class="font-editorial text-editorial-prose text-on-surface-reading text-pretty">
+          In the tranquil water garden he cultivated at Giverny, Claude Monet abandoned the traditional horizon line altogether, filling the canvas with an unbroken expanse of reflected sky, willow branches, and drifting lily pads.
+        </p>
+        <p data-design-text-token="editorial-prose" class="font-editorial text-editorial-prose text-on-surface-reading text-pretty">
+          Painted during a period of intense focus on aquatic light, layers of cerulean, slate blue, and celadon green hover between surface and depth, allowing the viewer&#39;s eye to wander without a fixed focal anchor.
+        </p>
+        <p data-design-text-token="editorial-prose" class="font-editorial text-editorial-prose text-on-surface-reading text-pretty">
+          First exhibited in Paris in 1909, this canvas became one of the cornerstones of the Art Institute of Chicago&#39;s Impressionist galleries, offering a quiet meditation on atmosphere and shifting time.
+        </p>
+      </section>
+
+      <!-- More by Claude Monet -->
+      <section aria-labelledby="more-monet-heading" class="flex flex-col gap-gutter-md pt-gutter-sm">
+        <h2 id="more-monet-heading" data-design-text-token="title-sm" class="font-body font-medium text-title-sm text-on-surface-variant">
+          More by Claude Monet
+        </h2>
+
+        <div class="flex items-start gap-gutter-md overflow-x-auto no-scrollbar -mx-page-margin px-page-margin">
+          <a href="#haystacks" class="shrink-0 w-36 group focus-visible:outline-none">
+            <div style="background-color: var(--art-surface);" class="w-full aspect-[4/3] rounded-lg overflow-hidden mb-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrACNP756ibPeaTqD7OpTQBc4EexgtNPpDuqZJA3Cle19gzM9vSsfVDvo5uYVU2isgiCz8abPGpKlxQ-I57GJEl6dzoJt3oP121uKM8vS6EsVvovxU5USqnXBaiWwPRaqaBXL9SXAqlg5DuhQ0_78sSKv2ZXs6-znBnwv9_wL9vPVPhjgYxhBHOmzQdJ6QrgXpNsWOcZ3KJgu5KZPIHxho6kIOg98zD4ZUuNQpjCHbGb3omFmfyTNrmmYA" alt="Stacks of Wheat by Claude Monet" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-on-surface text-balance">
+              Stacks of Wheat
+            </h3>
+            <p data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+              1890
+            </p>
+          </a>
+
+          <a href="#gare-saint-lazare" class="shrink-0 w-36 group focus-visible:outline-none">
+            <div style="background-color: var(--art-surface);" class="w-full aspect-[4/3] rounded-lg overflow-hidden mb-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBTCzQSdhxdL7EU6PrB3EENfxtI8FRotnkFLuagSXNedhuTmTN6ib2bkGrU_fVlA5pZnSCezKk9Ur9SRh1OyhZIjsDvMDsIa37Ubkn0Zg1NqTWJMnAI4Wf3KoxxnnPJ-xDllI3aIh8lXShV08qgaW1xf5HbOjs03hht3sSTdWf2VF6jYzh1Lll-Y5B-pmMdLboBHbDim_AGjHLE2-42R2WmMUqIEKvAOZYht9YTGKOKzThRGyPF4V5902fQnEY7rbk" alt="Arrival of the Normandy Train, Gare Saint-Lazare by Claude Monet" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-on-surface text-balance">
+              Gare Saint-Lazare
+            </h3>
+            <p data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+              1877
+            </p>
+          </a>
+
+          <a href="#cliff-walk" class="shrink-0 w-36 group focus-visible:outline-none">
+            <div style="background-color: var(--art-surface);" class="w-full aspect-[4/3] rounded-lg overflow-hidden mb-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBa-DuHKVQBrKZYxJoxStwvIwJi0b01ca-Ae3M6zZDK3ML1vpJAU41fXt782aEUSTBATFgnUWFMlQU930vRVWlgiNUnVDTfRLBf8xmFDTfOFYeoHxuSLWpHcTk96cT9zqOQCJLV3dFfPbDNnQvKc0JtOTIwjC8XLlAHBwDiwoU2js-fnMb8h7jCeny8NFciftlf60D7jXFha6O0LDb0Ok5Zibq_DgIWEGfLwa_yiX0mBL52t2-KeWCFtMM" alt="Cliff Walk at Pourville by Claude Monet" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-on-surface text-balance">
+              Cliff Walk at Pourville
+            </h3>
+            <p data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+              1882
+            </p>
+          </a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const bookmarkBtn = document.getElementById('bookmark-btn');
+      const bookmarkIcon = document.getElementById('bookmark-icon');
+      if (bookmarkBtn) {
+        bookmarkBtn.addEventListener('click', function () {
+          const pressed = bookmarkBtn.getAttribute('aria-pressed') === 'true';
+          bookmarkBtn.setAttribute('aria-pressed', String(!pressed));
+          bookmarkIcon.style.fontVariationSettings = pressed ? "'FILL' 0" : "'FILL' 1";
+        });
+      }
+
+      const addBtn = document.getElementById('add-collection-btn');
+      const addLabel = document.getElementById('add-collection-label');
+      if (addBtn && addLabel) {
+        addBtn.addEventListener('click', function () {
+          const added = addBtn.getAttribute('data-added') === 'true';
+          addBtn.setAttribute('data-added', String(!added));
+          addLabel.textContent = added ? 'Add to collection' : 'Added to collection';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

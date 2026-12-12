@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collections — ArtPocket</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101418',
+        'on-surface': '#F2F0EB',
+        'surface-container-low': '#14191E',
+        'surface-container': '#1A2026',
+        'surface-container-high': '#222930',
+        'on-surface-variant': '#A7AEB5',
+        'on-surface-reading': '#D9D6CF',
+        'outline': '#2A323A',
+        'primary': '#F2F0EB',
+        'on-primary': '#101418',
+        'secondary': '#1A2026',
+        'on-secondary': '#F2F0EB',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'light-surface': '#F6F4EF',
+        'light-surface-container-low': '#EFECE6',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#E8E4DC',
+        'light-on-surface': '#1B1E22',
+        'light-on-surface-variant': '#5E646B',
+        'light-on-surface-reading': '#343940',
+        'light-outline': '#DEDAD2',
+        'light-primary': '#1B1E22',
+        'light-on-primary': '#F6F4EF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Newsreader"', 'sans-serif'],
+        'editorial': ['"Newsreader"', 'sans-serif'],
+        'body': ['"Schibsted Grotesk"', 'sans-serif'],
+        'label': ['"Schibsted Grotesk"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '39px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '25px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'title-lg': ['19px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'editorial-prose': ['17px', { lineHeight: '1.6', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Schibsted+Grotesk:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface relative flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 flex items-center justify-between px-page-margin py-gutter-lg bg-surface/60 backdrop-blur-xl">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+        Collections
+      </h1>
+
+      <!-- COMPONENT: button-icon -->
+      <button id="new-collection-header-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Create new collection" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container/60 backdrop-blur-xl border border-outline text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-section px-page-margin pb-32 pt-gutter-sm">
+
+      <!-- Collection 1: Quiet water -->
+      <a href="#quiet-water" class="group flex flex-col items-center gap-gutter-md focus-visible:outline-none">
+        <div class="relative w-full h-52 flex items-center justify-center">
+          <div class="absolute w-32 h-44 rounded-md overflow-hidden bg-surface-container border border-outline -rotate-6 -translate-x-10 translate-y-1 z-10 transition-transform duration-surface-enter ease-surface-enter group-hover:-translate-x-12">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcxeKRRG9URJOUj10B8qPH7dyL5VKTtyeKjiIS4tp1hlQEHehiiBJvdgDz4K3B9qpbZZeI8ri5M6E3w6Io_QRfvMILag8c92kaEKteGywJjq4mLBSizt7dVPy6aMax71RyYs4eo76exCKbHrL9sfnD7MZP3dp1xQegfR2jEsbOjbg3wRg5F7_PUucYMJ0h1xjyiic9FtKKhOz920640nKlTe1RC-Q5PEvJz-zZSen_KhzL47uPnoC8jis5uw" alt="Water Lilies by Claude Monet" class="w-full h-full object-cover scale-110">
+          </div>
+          <div class="absolute w-32 h-44 rounded-md overflow-hidden bg-surface-container border border-outline rotate-0 z-20">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBsxc22fKEdoLflPLaxc7pWdzMshzoyYg9dUp0nVKYjLqW-oYQ-kjepjk29rBUiMtVu8LIJp9UGWrywLS4t3ZVjkKTXwkwZNTFgn4_16UH_mgCNf2ru-GvTdKJyYAwCCnn_fGX7T5aAxlI9dSA4iugnv4ttN_a5GCjjJKbKcLFp2E3FZ6Gw9JQQL530OG0IoBftbW3hc_4_YpTLjkK5zVzkVCEDQDsgkuDjzpHSEoxuog190kB2xaHGq8HSAFL3Wg" alt="Evening Rain on the Bridge by Hiroshige" class="w-full h-full object-cover scale-110">
+          </div>
+          <div class="absolute w-32 h-44 rounded-md overflow-hidden bg-surface-container border border-outline rotate-6 translate-x-10 translate-y-1 z-30 transition-transform duration-surface-enter ease-surface-enter group-hover:translate-x-12">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBWXFKrWqy5iiQz77-5_FeTcEOfwFJEH9kMS2E9sqi5dLfMDN4L8ySki1siXIJTBBZ_cFmnLPAvHxZi6VdgCDIB6-pX2IamjOQDqkcenGWl0KJjNBCEekWWE_kDo4xnNN7wZHJNW1aDKTvu8EmHdr6hcba33E4WUWErqUJr03qJVL393kgpN3UrQtdZSyGs2-ezTXagnFpqS12kamp7_fBikzM_JLxhnbCLd_BEVOXgq81RhW-P_Rd6uawvHIqyadlWLINcYQ" alt="Nocturne in Blue and Gold by James McNeill Whistler" class="w-full h-full object-cover scale-110">
+          </div>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs text-center">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+            Quiet water
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            12 artworks
+          </p>
+        </div>
+      </a>
+
+      <!-- Collection 2: Portraits -->
+      <a href="#portraits" class="group flex flex-col items-center gap-gutter-md focus-visible:outline-none">
+        <div class="relative w-full h-52 flex items-center justify-center">
+          <div class="absolute w-32 h-44 rounded-md overflow-hidden bg-surface-container border border-outline -rotate-6 -translate-x-10 translate-y-1 z-10 transition-transform duration-surface-enter ease-surface-enter group-hover:-translate-x-12">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbpImMycRv3igLtItnjfA82oJuIkw-K1vFVDHqApRI2gny9r9uhOSp_Gk3DFoQ7eKdHWMqssF5-Jbb26GTpiS0jpCKTxum5WX_DlsCHF2jPoKZ0dwfDgVH6OYUfLBPYYz9pJaf4bpDSOu9g3WhBEt5rPS911S1EUovLjCKxVuTSksBSoN8pbDy65ozmrKVYxU9A4lLU4tfwQrb0RehgOA1s-Wj3nY7lKiekO9O3_1DnRN_xez0A-rtzVQUz6Cp" alt="American Gothic by Grant Wood" class="w-full h-full object-cover scale-110">
+          </div>
+          <div class="absolute w-32 h-44 rounded-md overflow-hidden bg-surface-container border border-outline rotate-0 z-20">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDXs7uRkYbnIOapqmMctQUlefX0-5RgtjCy5OWdz1kyzO6DX2iIZBm6tIdpxIpJnsBAMqVly0f2bHSVotbD2eyLE0hon0iTgTfFdI6Agiwi-Q84x60ObvqZde1Q0BWSEYlAtLIxAPuxX4z0DIyUfDlO3He6gEpLSS-mOXStDoZKSpFkr79qS_K_lqbXzekSQcv-6VOeOO6IEpj-dEA-675vJ_pdVODoojpMa5C1FOit6866Lb2VDe1mmofxViI" alt="The Child&#39;s Bath by Mary Cassatt" class="w-full h-full object-cover scale-110">
+          </div>
+          <div class="absolute w-32 h-44 rounded-md overflow-hidden bg-surface-container border border-outline rotate-6 translate-x-10 translate-y-1 z-30 transition-transform duration-surface-enter ease-surface-enter group-hover:translate-x-12">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzpmaJGjwxf2mufbK8m10esmuBwl1y6c75Q9gddxHPWD5kF_J6dvGR_1K8er8o4gMtBW8QlO4cK3xL-7YMslwrYQtyAQJDRzDdKp-FpDNVGcrbK3lFXGls8YPvivSEVfHJiZ_LFvLOfL9EfQLk8_t1Ju3qXN8axT0pFqCal5vxLQqrow6JE_qQnCBL_y1wc1Y7HPUdOJzoRfvHep-4tq6Y0kT0lwBjSmEFywlqxa-eikGz1acThbYdSRI" alt="Portrait by John Singer Sargent" class="w-full h-full object-cover scale-110">
+          </div>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs text-center">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+            Portraits
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            9 artworks
+          </p>
+        </div>
+      </a>
+
+      <!-- Collection 3: Saturday at the museum -->
+      <a href="#saturday-at-the-museum" class="group flex flex-col items-center gap-gutter-md focus-visible:outline-none">
+        <div class="relative w-full h-52 flex items-center justify-center">
+          <div class="absolute w-32 h-44 rounded-md overflow-hidden bg-surface-container border border-outline -rotate-6 -translate-x-10 translate-y-1 z-10 transition-transform duration-surface-enter ease-surface-enter group-hover:-translate-x-12">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD7e9FhpFZmTtry5YpqacKZml7AOctjNsX1TH432Vj6n3NjpuLjnP-LDDlReT1UoK-WZ4cOCjg5wCyc3HASJA-67QUTb84ot0R6JsUc24NGZhj8FpEVkc4Ajvnr6bOoFFMAuU-k8qYbJPR4qEWWpMwI6K8EVINSoaq13l-r6Edze-ts5snXirgXOVvxF6pwRyT8H3iKkMcpRNcqN9b9QYR2VoUZgxl5HDJqriYmErb-jqqTzMKOlg12vb5PuV1bGyw" alt="A Sunday on La Grande Jatte by Georges Seurat" class="w-full h-full object-cover scale-110">
+          </div>
+          <div class="absolute w-32 h-44 rounded-md overflow-hidden bg-surface-container border border-outline rotate-0 z-20">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrALo1RSbE4351_t1rFmhpkPh5478e7VKXblNyNn5pLrvB7Cee0nUw-xtm1YnluvI2AbXBLW-YOU4WM7-fjEw7oBbX7AefV5BH3y6dDQ6sU4VOA0SfrGBQM_-N090AJk586ae6Lzp6rDme9zokNu9XFUsAtmovaY1Ubgadxaj-69BI5e-Sf3M0b7-T8nXvokoAIi6vot1KfnX9HwM1izJVtwn0v5IOnOll-GYW0uR5PDTZmlnaGFRHxq_0v5YaflO3_X0w" alt="Paris Street; Rainy Day by Gustave Caillebotte" class="w-full h-full object-cover scale-110">
+          </div>
+          <div class="absolute w-32 h-44 rounded-md overflow-hidden bg-surface-container border border-outline rotate-6 translate-x-10 translate-y-1 z-30 transition-transform duration-surface-enter ease-surface-enter group-hover:translate-x-12">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAHqOkAFilwd4FMy4mfvYUP6dTeLhXg9muSzKxPRlcafSW1cmdvmjRmYQBvAXg8T9871CTVUvsctlFTym9bwcOe-pUu0afKvMLBJ4Nym2YzjEYKbCz5KvUOq7_3G-dQABxaXrhHGTnk-V1NeCQ2cD2mi5BL8_oRJmrJjXCfqir5tevK-gaFDyf9disZogX0rdwhu68GL2wAk-9qGdExOwN_xmGcRWLFpZpTeutZzEt4qAQF-BKB8v_5Iu_C" alt="Nighthawks by Edward Hopper" class="w-full h-full object-cover scale-110">
+          </div>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs text-center">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+            Saturday at the museum
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            14 artworks
+          </p>
+        </div>
+      </a>
+
+      <!-- Dashed New Collection Card -->
+      <button id="new-collection-card-btn" type="button" class="w-full rounded-md border border-dashed border-on-surface-variant bg-surface-container-low/50 p-gutter-xl flex items-center justify-center gap-gutter-sm text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg" class="font-label font-semibold text-label-lg">New collection</span>
+      </button>
+
+    </main>
+
+    <!-- Floating Pill Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40">
+      <!-- COMPONENT: tabs-with-icon -->
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+        <div role="tablist" aria-label="App destinations" class="inline-flex items-center gap-gutter-sm rounded-full bg-surface/60 backdrop-blur-xl border border-outline p-gutter-xs">
+          <a role="tab" id="nav-discover" href="../discover/Discover.html" aria-selected="false" aria-label="Discover" tabindex="-1" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+          </a>
+
+          <button role="tab" id="nav-search" aria-selected="false" aria-label="Search" tabindex="-1" type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+          </button>
+
+          <button role="tab" id="nav-collections" aria-selected="true" tabindex="0" type="button" class="inline-flex items-center gap-gutter-sm rounded-full bg-primary text-on-primary px-gutter-lg py-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bookmarks</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Collections</span>
+          </button>
+
+          <button role="tab" id="nav-settings" aria-selected="false" aria-label="Settings" tabindex="-1" type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+  </div>
+
+
+
+</body></html>

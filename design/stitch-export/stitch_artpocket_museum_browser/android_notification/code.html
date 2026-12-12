@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Android Notification — ArtPocket</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101418',
+        'on-surface': '#F2F0EB',
+        'surface-container-low': '#14191E',
+        'surface-container': '#1A2026',
+        'surface-container-high': '#222930',
+        'on-surface-variant': '#A7AEB5',
+        'on-surface-reading': '#D9D6CF',
+        'outline': '#2A323A',
+        'primary': '#F2F0EB',
+        'on-primary': '#101418',
+        'secondary': '#1A2026',
+        'on-secondary': '#F2F0EB',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'light-surface': '#F6F4EF',
+        'light-surface-container-low': '#EFECE6',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#E8E4DC',
+        'light-on-surface': '#1B1E22',
+        'light-on-surface-variant': '#5E646B',
+        'light-on-surface-reading': '#343940',
+        'light-outline': '#DEDAD2',
+        'light-primary': '#1B1E22',
+        'light-on-primary': '#F6F4EF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Newsreader"', 'sans-serif'],
+        'editorial': ['"Newsreader"', 'sans-serif'],
+        'body': ['"Schibsted Grotesk"', 'sans-serif'],
+        'label': ['"Schibsted Grotesk"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '39px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '25px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'title-lg': ['19px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'editorial-prose': ['17px', { lineHeight: '1.6', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Schibsted+Grotesk:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-transparent font-body antialiased m-0 p-0">
+
+  <div class="w-full max-w-[390px] rounded-xl bg-surface-container border border-outline p-gutter-lg flex flex-col gap-gutter-md text-on-surface">
+    <!-- App Header Row -->
+    <div class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface border border-outline">
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-on-surface" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+            <rect x="7" y="6" width="10" height="12" rx="1"></rect>
+          </svg>
+        </span>
+        <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface">ArtPocket</span>
+        <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">now</span>
+      </div>
+
+      <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant" aria-hidden="true">
+        <span class="material-symbols-outlined text-[16px]">expand_less</span>
+      </span>
+    </div>
+
+    <!-- Notification Text -->
+    <div class="flex flex-col gap-gutter-xs">
+      <h2 data-design-text-token="title-sm" class="font-body text-title-sm text-on-surface">
+        Artwork of the day
+      </h2>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        Water Lilies by Claude Monet
+      </p>
+    </div>
+
+    <!-- Expanded Artwork Picture -->
+    <div class="w-full aspect-[16/9] rounded-md overflow-hidden isolate bg-surface">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcxeKRRG9URJOUj10B8qPH7dyL5VKTtyeKjiIS4tp1hlQEHehiiBJvdgDz4K3B9qpbZZeI8ri5M6E3w6Io_QRfvMILag8c92kaEKteGywJjq4mLBSizt7dVPy6aMax71RyYs4eo76exCKbHrL9sfnD7MZP3dp1xQegfR2jEsbOjbg3wRg5F7_PUucYMJ0h1xjyiic9FtKKhOz920640nKlTe1RC-Q5PEvJz-zZSen_KhzL47uPnoC8jis5uw" alt="Water Lilies by Claude Monet" class="w-full h-full object-cover scale-110">
+    </div>
+  </div>
+
+
+
+</body></html>

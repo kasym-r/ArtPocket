@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover (Light) — ArtPocket</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101418',
+        'on-surface': '#F2F0EB',
+        'surface-container-low': '#14191E',
+        'surface-container': '#1A2026',
+        'surface-container-high': '#222930',
+        'on-surface-variant': '#A7AEB5',
+        'on-surface-reading': '#D9D6CF',
+        'outline': '#2A323A',
+        'primary': '#F2F0EB',
+        'on-primary': '#101418',
+        'secondary': '#1A2026',
+        'on-secondary': '#F2F0EB',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'light-surface': '#F6F4EF',
+        'light-surface-container-low': '#EFECE6',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#E8E4DC',
+        'light-on-surface': '#1B1E22',
+        'light-on-surface-variant': '#5E646B',
+        'light-on-surface-reading': '#343940',
+        'light-outline': '#DEDAD2',
+        'light-primary': '#1B1E22',
+        'light-on-primary': '#F6F4EF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Newsreader"', 'sans-serif'],
+        'editorial': ['"Newsreader"', 'sans-serif'],
+        'body': ['"Schibsted Grotesk"', 'sans-serif'],
+        'label': ['"Schibsted Grotesk"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '39px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '25px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'title-lg': ['19px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'editorial-prose': ['17px', { lineHeight: '1.6', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Schibsted+Grotesk:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-light-surface relative flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 flex items-center justify-between px-page-margin py-gutter-lg bg-light-surface/75 backdrop-blur-xl">
+      <a href="#discover" class="font-headline text-headline-md text-light-on-surface tracking-tight focus-visible:outline-none">
+        <span data-design-text-token="headline-md">ArtPocket</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-section pb-32 pt-gutter-xs">
+
+      <!-- Artwork of the day Carousel -->
+      <section aria-label="Artwork of the day" class="flex flex-col gap-gutter-md">
+        <div id="aotd-carousel" class="flex items-stretch gap-gutter-md overflow-x-auto no-scrollbar snap-x snap-mandatory px-page-margin scroll-pl-page-margin">
+          <!-- Card 1: Monet -->
+          <article style="width: 85%;" class="aotd-slide shrink-0 snap-start relative aspect-[3/4] rounded-xl overflow-hidden isolate bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcxeKRRG9URJOUj10B8qPH7dyL5VKTtyeKjiIS4tp1hlQEHehiiBJvdgDz4K3B9qpbZZeI8ri5M6E3w6Io_QRfvMILag8c92kaEKteGywJjq4mLBSizt7dVPy6aMax71RyYs4eo76exCKbHrL9sfnD7MZP3dp1xQegfR2jEsbOjbg3wRg5F7_PUucYMJ0h1xjyiic9FtKKhOz920640nKlTe1RC-Q5PEvJz-zZSen_KhzL47uPnoC8jis5uw" alt="Water Lilies by Claude Monet" class="w-full h-full object-cover scale-110">
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface via-surface/95 to-transparent p-gutter-lg pt-12 flex items-end justify-between gap-gutter-md">
+              <div class="min-w-0 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+                  Today
+                </span>
+                <div>
+                  <p data-design-text-token="title-sm" class="font-body text-title-sm text-on-surface-variant">
+                    Claude Monet
+                  </p>
+                  <h2 data-design-text-token="headline-lg-mobile" class="font-headline italic text-headline-lg-mobile text-on-surface text-balance">
+                    Water Lilies
+                  </h2>
+                </div>
+              </div>
+
+              <button type="button" aria-pressed="false" class="save-hero-btn shrink-0 inline-flex items-center gap-gutter-xs rounded-full bg-surface/60 backdrop-blur-xl border border-outline text-on-surface px-gutter-md py-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="save-hero-icon material-symbols-outlined text-[18px]" aria-hidden="true">bookmark</span>
+                <span data-design-text-token="label-lg" class="save-hero-label font-label text-label-lg">Save</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 2: Hopper -->
+          <article style="width: 85%;" class="aotd-slide shrink-0 snap-start relative aspect-[3/4] rounded-xl overflow-hidden isolate bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCpM80FXf7FV63-5yAZYCX-1ezhdC0nGcYhwdVua9MhBkhWBxtSycTwFoBxwDmed-Nq2Zo_D7JKN1UhILhtf_1Vi0y1vE5hlUAi-ebWGlYFJyxKoO2bIXMPVrmTsq5WYRd0sMfHWf4SdEae9a6zh2xEm4-qywwxe5s2-uAwPlTmw0Us8IpLF__tnsvN7qP6tQjVC7pNqoOtTrvuxaSmGW2DsgXBgJM23mezto1XgTGFE3wUFqBX_IEDrM0a" alt="Nighthawks by Edward Hopper" class="w-full h-full object-cover scale-110">
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface via-surface/95 to-transparent p-gutter-lg pt-12 flex items-end justify-between gap-gutter-md">
+              <div class="min-w-0 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+                  Yesterday
+                </span>
+                <div>
+                  <p data-design-text-token="title-sm" class="font-body text-title-sm text-on-surface-variant">
+                    Edward Hopper
+                  </p>
+                  <h2 data-design-text-token="headline-lg-mobile" class="font-headline italic text-headline-lg-mobile text-on-surface text-balance">
+                    Nighthawks
+                  </h2>
+                </div>
+              </div>
+
+              <button type="button" aria-pressed="false" class="save-hero-btn shrink-0 inline-flex items-center gap-gutter-xs rounded-full bg-surface/60 backdrop-blur-xl border border-outline text-on-surface px-gutter-md py-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="save-hero-icon material-symbols-outlined text-[18px]" aria-hidden="true">bookmark</span>
+                <span data-design-text-token="label-lg" class="save-hero-label font-label text-label-lg">Save</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 3: Hokusai -->
+          <article style="width: 85%;" class="aotd-slide shrink-0 snap-start relative aspect-[3/4] rounded-xl overflow-hidden isolate bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrArtBB81VaMdnj7qYVgIjIHog_sxidloInQeLRupO_DKsNYYLy5YEr3IhTiXTNSdtgda5nitFBodJ_vYuw0Mwf6dpQfdKQ67Z9AmC5giStACyF4CUAAo2dzL_BjP1Ephn8i36OkkykVMAQsr_YlC9FAh8lJRoSY7nxzYvomfFbrW87gyYylCOOdkCy0flz2MtqK_QyBGzz4qEkzzca7LanX2lb6oNgWDD0G3qoG_ehOW53WFVbF04Bpzgl7Hw" alt="The Great Wave by Katsushika Hokusai" class="w-full h-full object-cover scale-110">
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface via-surface/95 to-transparent p-gutter-lg pt-12 flex items-end justify-between gap-gutter-md">
+              <div class="min-w-0 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+                  2 days ago
+                </span>
+                <div>
+                  <p data-design-text-token="title-sm" class="font-body text-title-sm text-on-surface-variant">
+                    Katsushika Hokusai
+                  </p>
+                  <h2 data-design-text-token="headline-lg-mobile" class="font-headline italic text-headline-lg-mobile text-on-surface text-balance">
+                    The Great Wave
+                  </h2>
+                </div>
+              </div>
+
+              <button type="button" aria-pressed="false" class="save-hero-btn shrink-0 inline-flex items-center gap-gutter-xs rounded-full bg-surface/60 backdrop-blur-xl border border-outline text-on-surface px-gutter-md py-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="save-hero-icon material-symbols-outlined text-[18px]" aria-hidden="true">bookmark</span>
+                <span data-design-text-token="label-lg" class="save-hero-label font-label text-label-lg">Save</span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Page Dots -->
+        <div class="flex items-center justify-center gap-gutter-xs" role="tablist" aria-label="Featured artworks">
+          <button type="button" data-slide="0" aria-label="Slide 1" aria-selected="true" class="aotd-dot w-4 h-1.5 rounded-full bg-light-primary transition-colors duration-state-change"></button>
+          <button type="button" data-slide="1" aria-label="Slide 2" aria-selected="false" class="aotd-dot w-1.5 h-1.5 rounded-full bg-light-outline transition-colors duration-state-change"></button>
+          <button type="button" data-slide="2" aria-label="Slide 3" aria-selected="false" class="aotd-dot w-1.5 h-1.5 rounded-full bg-light-outline transition-colors duration-state-change"></button>
+        </div>
+      </section>
+
+      <!-- Collection Chips -->
+      <section aria-label="Curated collections">
+        <div class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar px-page-margin">
+          <button type="button" class="shrink-0 inline-flex items-center rounded-full bg-light-surface-container border border-light-outline text-light-on-surface px-gutter-lg py-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Impressionism</span>
+          </button>
+
+          <button type="button" class="shrink-0 inline-flex items-center rounded-full bg-light-surface-container border border-light-outline text-light-on-surface px-gutter-lg py-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Japan</span>
+          </button>
+
+          <button type="button" class="shrink-0 inline-flex items-center rounded-full bg-light-surface-container border border-light-outline text-light-on-surface px-gutter-lg py-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Portraits</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2-Column Masonry Grid -->
+      <section aria-label="Art Institute of Chicago highlights" class="px-page-margin">
+        <div class="grid grid-cols-2 gap-gutter-md items-start">
+
+          <!-- Left Masonry Column -->
+          <div class="flex flex-col gap-gutter-xl">
+            <a href="#great-wave" class="group block focus-visible:outline-none">
+              <div class="w-full aspect-[3/2] rounded-md overflow-hidden isolate bg-light-surface-container mb-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrArtBB81VaMdnj7qYVgIjIHog_sxidloInQeLRupO_DKsNYYLy5YEr3IhTiXTNSdtgda5nitFBodJ_vYuw0Mwf6dpQfdKQ67Z9AmC5giStACyF4CUAAo2dzL_BjP1Ephn8i36OkkykVMAQsr_YlC9FAh8lJRoSY7nxzYvomfFbrW87gyYylCOOdkCy0flz2MtqK_QyBGzz4qEkzzca7LanX2lb6oNgWDD0G3qoG_ehOW53WFVbF04Bpzgl7Hw" alt="The Great Wave by Katsushika Hokusai" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+              </div>
+              <div class="px-gutter-xs flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">
+                  Katsushika Hokusai
+                </p>
+                <h3 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-light-on-surface text-balance">
+                  The Great Wave
+                </h3>
+              </div>
+            </a>
+
+            <a href="#la-grande-jatte" class="group block focus-visible:outline-none">
+              <div class="w-full aspect-[3/2] rounded-md overflow-hidden isolate bg-light-surface-container mb-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB8rLRQWtOH7Yo01ADBR_8DyO3HHvVBJh4x1q1zLzGwNZvJ2yuc2P12OEe2lpjesXS_UP37pMh2cYMc3oiLxyIopdACJUJ2gUsYmo7gSXbdu-cHc-BbS_UVHzeMdr-hi3RJX0SyAOL2-VkKB3UA3p6UU0rpcnT8G_fpIIrKJgp5MfW_NJ3--qeeveKd6Q-d18bHdsvOUDIopwdWOUD2tUshZR4iwaGtcH4SG6yudooru_XrYbF8mkiNMpEv8gxgII8" alt="A Sunday on La Grande Jatte by Georges Seurat" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+              </div>
+              <div class="px-gutter-xs flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">
+                  Georges Seurat
+                </p>
+                <h3 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-light-on-surface text-balance">
+                  A Sunday on La Grande Jatte
+                </h3>
+              </div>
+            </a>
+
+            <a href="#the-bedroom" class="group block focus-visible:outline-none">
+              <div class="w-full aspect-[4/3] rounded-md overflow-hidden isolate bg-light-surface-container mb-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDBbrS9edQo5dKasv-YEwi0VZEdVVDhd9jazcCTprCMQZZ63wbXqyyANhDOykKiZ8uKFH4p23vZwB75eQSM8P4ZP3C_CGr-LMaFi1gw1y9kqLHS29NCVDj3obISJ33gUBPO-uEgpOqqLEpGogBWfa5uJcZOO5GuJRcJPwbg4M5DZcOxbXS7a8KGp8i4yFYx2NXghC3crDIWqVQ9Bp64TeSN29pFoqXWaewzCcyE1kVfhpXE-pPS1yGCQWI" alt="The Bedroom by Vincent van Gogh" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+              </div>
+              <div class="px-gutter-xs flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">
+                  Vincent van Gogh
+                </p>
+                <h3 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-light-on-surface text-balance">
+                  The Bedroom
+                </h3>
+              </div>
+            </a>
+          </div>
+
+          <!-- Right Masonry Column -->
+          <div class="flex flex-col gap-gutter-xl">
+            <a href="#nighthawks" class="group block focus-visible:outline-none">
+              <div class="w-full aspect-[16/9] rounded-md overflow-hidden isolate bg-light-surface-container mb-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCpM80FXf7FV63-5yAZYCX-1ezhdC0nGcYhwdVua9MhBkhWBxtSycTwFoBxwDmed-Nq2Zo_D7JKN1UhILhtf_1Vi0y1vE5hlUAi-ebWGlYFJyxKoO2bIXMPVrmTsq5WYRd0sMfHWf4SdEae9a6zh2xEm4-qywwxe5s2-uAwPlTmw0Us8IpLF__tnsvN7qP6tQjVC7pNqoOtTrvuxaSmGW2DsgXBgJM23mezto1XgTGFE3wUFqBX_IEDrM0a" alt="Nighthawks by Edward Hopper" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+              </div>
+              <div class="px-gutter-xs flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">
+                  Edward Hopper
+                </p>
+                <h3 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-light-on-surface text-balance">
+                  Nighthawks
+                </h3>
+              </div>
+            </a>
+
+            <a href="#american-gothic" class="group block focus-visible:outline-none">
+              <div class="w-full aspect-[3/4] rounded-md overflow-hidden isolate bg-light-surface-container mb-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbpImMycRv3igLtItnjfA82oJuIkw-K1vFVDHqApRI2gny9r9uhOSp_Gk3DFoQ7eKdHWMqssF5-Jbb26GTpiS0jpCKTxum5WX_DlsCHF2jPoKZ0dwfDgVH6OYUfLBPYYz9pJaf4bpDSOu9g3WhBEt5rPS911S1EUovLjCKxVuTSksBSoN8pbDy65ozmrKVYxU9A4lLU4tfwQrb0RehgOA1s-Wj3nY7lKiekO9O3_1DnRN_xez0A-rtzVQUz6Cp" alt="American Gothic by Grant Wood" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+              </div>
+              <div class="px-gutter-xs flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">
+                  Grant Wood
+                </p>
+                <h3 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-light-on-surface text-balance">
+                  American Gothic
+                </h3>
+              </div>
+            </a>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Pill Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40">
+      <div role="tablist" aria-label="App destinations" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container/80 backdrop-blur-xl border border-light-outline p-gutter-xs">
+        <button role="tab" aria-selected="true" tabindex="0" type="button" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Discover</span>
+        </button>
+
+        <button role="tab" aria-selected="false" aria-label="Search" tabindex="-1" type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </button>
+
+        <button role="tab" aria-selected="false" aria-label="Collections" tabindex="-1" type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmarks</span>
+        </button>
+
+        <button role="tab" aria-selected="false" aria-label="Settings" tabindex="-1" type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+
+
+</body></html>

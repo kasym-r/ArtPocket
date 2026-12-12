@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiet water — ArtPocket</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101418',
+        'on-surface': '#F2F0EB',
+        'surface-container-low': '#14191E',
+        'surface-container': '#1A2026',
+        'surface-container-high': '#222930',
+        'on-surface-variant': '#A7AEB5',
+        'on-surface-reading': '#D9D6CF',
+        'outline': '#2A323A',
+        'primary': '#F2F0EB',
+        'on-primary': '#101418',
+        'secondary': '#1A2026',
+        'on-secondary': '#F2F0EB',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'light-surface': '#F6F4EF',
+        'light-surface-container-low': '#EFECE6',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#E8E4DC',
+        'light-on-surface': '#1B1E22',
+        'light-on-surface-variant': '#5E646B',
+        'light-on-surface-reading': '#343940',
+        'light-outline': '#DEDAD2',
+        'light-primary': '#1B1E22',
+        'light-on-primary': '#F6F4EF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Newsreader"', 'sans-serif'],
+        'editorial': ['"Newsreader"', 'sans-serif'],
+        'body': ['"Schibsted Grotesk"', 'sans-serif'],
+        'label': ['"Schibsted Grotesk"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '39px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '25px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'title-lg': ['19px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'editorial-prose': ['17px', { lineHeight: '1.6', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Schibsted+Grotesk:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface relative flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Bar with Back Button -->
+    <header class="sticky top-0 z-30 flex items-center justify-between px-page-margin py-gutter-lg bg-surface/60 backdrop-blur-xl">
+      <a href="../collections/Collections.html" aria-label="Back to Collections" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container/60 backdrop-blur-xl border border-outline text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-gutter-xl px-page-margin pb-32">
+
+      <!-- Collection Header -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+          Quiet water
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          12 artworks
+        </p>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-reading text-pretty">
+          Reflections, river mist, and twilight shorelines gathered for late-evening viewing.
+        </p>
+
+        <div class="flex items-center gap-gutter-lg pt-gutter-xs">
+          <button type="button" class="font-label font-semibold text-label-lg text-on-surface hover:opacity-80 transition-opacity">
+            Edit
+          </button>
+          <button type="button" class="font-label font-semibold text-label-lg text-error hover:opacity-80 transition-opacity">
+            Delete
+          </button>
+        </div>
+      </section>
+
+      <!-- 2-Column Masonry Grid -->
+      <section aria-label="Collection artworks">
+        <div class="grid grid-cols-2 gap-gutter-md items-start">
+
+          <!-- Left Column -->
+          <div class="flex flex-col gap-gutter-xl">
+            <a href="../artwork-detail-monet/ArtworkDetailMonet.html" class="group block focus-visible:outline-none">
+              <div class="w-full aspect-[3/4] rounded-md overflow-hidden isolate bg-surface-container mb-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcxeKRRG9URJOUj10B8qPH7dyL5VKTtyeKjiIS4tp1hlQEHehiiBJvdgDz4K3B9qpbZZeI8ri5M6E3w6Io_QRfvMILag8c92kaEKteGywJjq4mLBSizt7dVPy6aMax71RyYs4eo76exCKbHrL9sfnD7MZP3dp1xQegfR2jEsbOjbg3wRg5F7_PUucYMJ0h1xjyiic9FtKKhOz920640nKlTe1RC-Q5PEvJz-zZSen_KhzL47uPnoC8jis5uw" alt="Water Lilies by Claude Monet" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+              </div>
+              <div class="px-gutter-xs flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+                  Claude Monet
+                </p>
+                <h2 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-on-surface text-balance">
+                  Water Lilies
+                </h2>
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+                  Saw it in Chicago, room 243
+                </p>
+              </div>
+            </a>
+
+            <a href="#great-wave" class="group block focus-visible:outline-none">
+              <div class="w-full aspect-[3/2] rounded-md overflow-hidden isolate bg-surface-container mb-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrArtBB81VaMdnj7qYVgIjIHog_sxidloInQeLRupO_DKsNYYLy5YEr3IhTiXTNSdtgda5nitFBodJ_vYuw0Mwf6dpQfdKQ67Z9AmC5giStACyF4CUAAo2dzL_BjP1Ephn8i36OkkykVMAQsr_YlC9FAh8lJRoSY7nxzYvomfFbrW87gyYylCOOdkCy0flz2MtqK_QyBGzz4qEkzzca7LanX2lb6oNgWDD0G3qoG_ehOW53WFVbF04Bpzgl7Hw" alt="The Great Wave by Katsushika Hokusai" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+              </div>
+              <div class="px-gutter-xs flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+                  Katsushika Hokusai
+                </p>
+                <h2 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-on-surface text-balance">
+                  The Great Wave
+                </h2>
+              </div>
+            </a>
+          </div>
+
+          <!-- Right Column -->
+          <div class="flex flex-col gap-gutter-xl">
+            <a href="#hiroshige-bridge" class="group block focus-visible:outline-none">
+              <div class="w-full aspect-[3/4] rounded-md overflow-hidden isolate bg-surface-container mb-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBsxc22fKEdoLflPLaxc7pWdzMshzoyYg9dUp0nVKYjLqW-oYQ-kjepjk29rBUiMtVu8LIJp9UGWrywLS4t3ZVjkKTXwkwZNTFgn4_16UH_mgCNf2ru-GvTdKJyYAwCCnn_fGX7T5aAxlI9dSA4iugnv4ttN_a5GCjjJKbKcLFp2E3FZ6Gw9JQQL530OG0IoBftbW3hc_4_YpTLjkK5zVzkVCEDQDsgkuDjzpHSEoxuog190kB2xaHGq8HSAFL3Wg" alt="Evening Rain on the Bridge by Hiroshige" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+              </div>
+              <div class="px-gutter-xs flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+                  Utagawa Hiroshige
+                </p>
+                <h2 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-on-surface text-balance">
+                  Evening Rain on the Bridge
+                </h2>
+              </div>
+            </a>
+
+            <a href="#whistler-nocturne" class="group block focus-visible:outline-none">
+              <div class="w-full aspect-[3/4] rounded-md overflow-hidden isolate bg-surface-container mb-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBWXFKrWqy5iiQz77-5_FeTcEOfwFJEH9kMS2E9sqi5dLfMDN4L8ySki1siXIJTBBZ_cFmnLPAvHxZi6VdgCDIB6-pX2IamjOQDqkcenGWl0KJjNBCEekWWE_kDo4xnNN7wZHJNW1aDKTvu8EmHdr6hcba33E4WUWErqUJr03qJVL393kgpN3UrQtdZSyGs2-ezTXagnFpqS12kamp7_fBikzM_JLxhnbCLd_BEVOXgq81RhW-P_Rd6uawvHIqyadlWLINcYQ" alt="Nocturne in Blue and Gold by James McNeill Whistler" class="w-full h-full object-cover scale-110 transition-transform duration-surface-enter ease-surface-enter group-hover:scale-125">
+              </div>
+              <div class="px-gutter-xs flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">
+                  James McNeill Whistler
+                </p>
+                <h2 data-design-text-token="title-lg" class="font-headline italic text-title-lg text-on-surface text-balance">
+                  Nocturne in Blue and Gold
+                </h2>
+              </div>
+            </a>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Pill Bottom Navigation (Collections active) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40">
+      <div role="tablist" aria-label="App destinations" class="inline-flex items-center gap-gutter-sm rounded-full bg-surface/60 backdrop-blur-xl border border-outline p-gutter-xs">
+        <a role="tab" href="../discover/Discover.html" aria-selected="false" aria-label="Discover" tabindex="-1" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+        </a>
+
+        <a role="tab" href="../search/Search.html" aria-selected="false" aria-label="Search" tabindex="-1" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </a>
+
+        <a role="tab" href="../collections/Collections.html" aria-selected="true" tabindex="0" class="inline-flex items-center gap-gutter-sm rounded-full bg-primary text-on-primary px-gutter-lg py-gutter-sm transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bookmarks</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Collections</span>
+        </a>
+
+        <a role="tab" href="../settings/Settings.html" aria-selected="false" aria-label="Settings" tabindex="-1" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+
+</body></html>
