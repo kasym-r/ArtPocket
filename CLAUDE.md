@@ -65,13 +65,13 @@ test/unit/, test/widget/, integration_test/
 ## Working rules
 - Work on the step you are given in `docs/PLAN.md`, nothing more. Show a plan first.
 - Phase 1 is branch `data`, phase 2 is branch `ui`, created from `main` after phase 1 is merged.
-- After **every** step run, in this order, and fix failures before committing:
+- After **every** step run, in this order, and fix failures before you finish:
   1. `dart run build_runner build --delete-conflicting-outputs`
   2. `dart format .`
   3. `flutter analyze` (must be 0 issues)
   4. `flutter test`
 - Update the step's rows in `docs/REQUIREMENTS_MAP.md`. "done" only when the file exists and its proof passes.
-- Each step lists its commits (2-3 small ones). Commit each part when its checks pass, with the given message. Never commit secrets (`android/key.properties`, `*.jks`).
+- Never run `git commit` or `git push`. The student commits after each step, using the commands in `docs/PLAN.md`. Never commit secrets (`android/key.properties`, `*.jks`).
 - Git honesty: never rewrite, squash or backdate commit history.
 - Tests never call the real API: use `test/helpers/fakes.dart`.
 - At the end of each step, explain **in Russian**, in 5-10 short bullet points, what you built and why. The demo is in Russian. Keep technical terms in English.

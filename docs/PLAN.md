@@ -26,7 +26,7 @@
 1. Перейти на свою ветку: `git switch data` или `git switch ui`.
 2. Запустить `claude`, включить plan mode (**Shift+Tab**), вставить промпт, прочитать план, одобрить.
 3. Проверить результат по пункту «Проверка».
-4. Проверить коммиты и сделать `git push` (см. «Git» ниже).
+4. Самому сделать коммиты из пункта «Коммиты» и `git push`.
 5. Прочитать код и ответить вслух на вопрос преподавателя. Потом `/clear`.
 
 Каждый коммитит со своего аккаунта.
@@ -42,15 +42,19 @@
 | `release` | A и B | A5 | из `main`, после PR 2 | PR 3 → `main` |
 
 **После каждого промпта:**
-1. Claude сам делает коммиты с названиями из промпта. Если не сделал, написать ему: `Commit this step with the commit messages from the prompt`.
-2. Проверить: `git status` (всё закоммичено) и `git log --oneline -3` (названия верные).
-3. Отправить на GitHub: `git push`.
+1. Claude заканчивает работу, но **не коммитит**.
+2. Ты проверяешь результат и смотришь `git status`: какие файлы изменились, нет ли `key.properties` и `*.jks`.
+3. Копируешь команды из пункта «Коммиты» этого шага. Первый `git add` берёт часть файлов, последний `git add -A` — всё остальное.
+4. Проверяешь: `git log --oneline -3` и `git status` (должно быть чисто).
+
+Если `git add` пишет `did not match any files` или `no matches found`, файл называется иначе: посмотри имя в `git status` и исправь команду.
 
 **Все коммиты по порядку:**
 
 | Шаг | Ветка | Название коммита |
 |---|---|---|
-| До A1 | `main` | `docs: add plan, requirements map and demo script` |
+| До A1 | `main` | `docs: add plan, requirements map and demo script` (уже сделан) |
+|  |  | `docs: add git workflow to plan` |
 | A1 | `data` | `feat(api): add typed art institute client` |
 |  |  | `feat(db): add drift schema v1 and models` |
 | A2 | `data` | `feat(data): add offline-first artwork repository` |
@@ -86,7 +90,7 @@
 **Перед A1** (A, вручную):
 ```bash
 git add CLAUDE.md docs
-git commit -m "docs: add plan, requirements map and demo script"
+git commit -m "docs: add git workflow to plan"
 git push
 git switch -c data && git push -u origin data
 ```
@@ -106,12 +110,19 @@ Read CLAUDE.md, docs/PLAN.md and docs/REQUIREMENTS_MAP.md. Do step A1 only, usin
 3. Drift schema version 1: artworks (with nullable feedOrder and pickedAt), collections (name 1-40 chars), collection_items (two foreign keys, cascade delete from collections, composite primary key). Enable foreign keys. Share the database across isolates. No note column yet.
 4. Immutable models Artwork, Collection, CollectionEntry without drift imports.
 5. test/helpers/fakes.dart with FakeArtApi and memoryDatabase(). Tests for JSON parsing and the database.
-Commits: "feat(api): add typed art institute client", "feat(db): add drift schema v1 and models".
+Do not commit. I will commit myself.
 ```
 
 **Проверка:** `flutter test` проходит.
 
-**Git:** ветка `data`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+**Коммиты** (делаешь сам, после проверки):
+```bash
+git add pubspec.yaml pubspec.lock android lib/data/api test/unit/artwork_dto_test.dart
+git commit -m "feat(api): add typed art institute client"
+git add -A
+git commit -m "feat(db): add drift schema v1 and models"
+git push
+```
 
 **Что объяснить:**
 - Retrofit генерирует HTTP-код по интерфейсу, а dio выполняет запросы.
@@ -132,12 +143,19 @@ Read CLAUDE.md, docs/PLAN.md and docs/REQUIREMENTS_MAP.md. Do step A2 only, usin
 4. SettingsRepository: theme mode, daily pick on/off, Wi-Fi only, permission asked.
 5. lib/di/providers.dart as the dependency graph.
 Test with FakeArtApi and memoryDatabase(): no duplicates after refresh, cached data survives a failed refresh, offline search, live collection counts, settings are saved.
-Commits: "feat(data): add offline-first artwork repository", "feat(data): add collections, settings and di graph".
+Do not commit. I will commit myself.
 ```
 
 **Проверка:** `flutter test` проходит.
 
-**Git:** ветка `data`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+**Коммиты** (делаешь сам, после проверки):
+```bash
+git add lib/data/app_failure.dart lib/data/repositories/artwork_* test/unit/artwork_repository_test.dart
+git commit -m "feat(data): add offline-first artwork repository"
+git add -A
+git commit -m "feat(data): add collections, settings and di graph"
+git push
+```
 
 **Что объяснить:**
 - База данных — единственный источник правды. API пишет в неё, экран читает из неё.
@@ -156,12 +174,19 @@ Read CLAUDE.md, docs/PLAN.md and docs/REQUIREMENTS_MAP.md. Do step A3 only, usin
 2. WorkManager: the callback opens its own API and database, calls runDailyPick (pickDailyArtwork + notification) and asks for a retry when offline. DailyPickScheduler: every 24 hours, network or Wi-Fi-only constraint, cancel, runNow.
 3. NotificationService: Android 13+ permission, notification with the artwork picture, text only as fallback.
 4. Initialise everything in main.dart. Test runDailyPick with fakes.
-Commits: "feat(db): add notes with tested v2 migration", "feat(background): add daily artwork task".
+Do not commit. I will commit myself.
 ```
 
 **Проверка:** `flutter test` проходит. Уведомление проверим в шаге B4.
 
-**Git:** ветка `data`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+**Коммиты** (делаешь сам, после проверки):
+```bash
+git add lib/data test/unit/migration_test.dart
+git commit -m "feat(db): add notes with tested v2 migration"
+git add -A
+git commit -m "feat(background): add daily artwork task"
+git push
+```
 
 **Что объяснить:**
 - `schemaVersion` — версия структуры базы. `onUpgrade` обновляет старую базу.
@@ -181,12 +206,19 @@ Read CLAUDE.md, docs/PLAN.md and docs/REQUIREMENTS_MAP.md. Do step A4 only, usin
 3. CollectionsController: name validation ("Enter a name", max 40), save, delete, membership, notes.
 4. SettingsNotifier: theme, daily pick (schedule or cancel), Wi-Fi only (reschedule), run now, notification permission.
 Unit tests for every notifier; mocktail for the scheduler and notifications.
-Commits: "feat(state): add discover, artwork and search notifiers", "feat(state): add collections and settings notifiers".
+Do not commit. I will commit myself.
 ```
 
 **Проверка:** `flutter test` и `flutter analyze` без ошибок. Открыть **PR 1**.
 
-**Git:** ветка `data`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+**Коммиты** (делаешь сам, после проверки):
+```bash
+git add lib/ui/discover lib/ui/artwork lib/ui/search test/unit/{discover,artwork,search}_notifier_test.dart
+git commit -m "feat(state): add discover, artwork and search notifiers"
+git add -A
+git commit -m "feat(state): add collections and settings notifiers"
+git push
+```
 
 **Что объяснить:**
 - Notifier хранит состояние экрана и логику. Виджет только рисует.
@@ -216,12 +248,19 @@ Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md and design/DESIGN.md. Do 
 2. app.dart with the saved theme mode instead of the counter app.
 3. go_router with StatefulShellRoute.indexedStack: Discover, Search, Collections, Settings; routes artwork/:id and collections/:id; the floating pill bar from design/reference/discover.html. Placeholder screens. Back from another tab returns to Discover.
 4. AppLifecycleListener in the shell: on pause stop the search timer, on resume refresh stale data. Widget test for tabs and lifecycle.
-Commits: "feat(theme): add light, dark and artwork themes", "feat(nav): add tabs, routes and lifecycle handling".
+Do not commit. I will commit myself.
 ```
 
 **Проверка:** вкладки работают, тема меняется вместе с темой телефона, после поворота открыта та же вкладка.
 
-**Git:** ветка `ui`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+**Коммиты** (делаешь сам, после проверки):
+```bash
+git add pubspec.yaml lib/app.dart lib/ui/theme test/unit/app_theme_test.dart
+git commit -m "feat(theme): add light, dark and artwork themes"
+git add -A
+git commit -m "feat(nav): add tabs, routes and lifecycle handling"
+git push
+```
 
 **Что объяснить:**
 - Все цвета берутся из темы, на экранах нет цветов в коде.
@@ -239,12 +278,19 @@ Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md, design/screens/Discover.
 1. Shared widgets: cached artwork image with lqip placeholder and error image, artwork card and row, skeletons, ErrorView with "Try again", EmptyView, OfflinePill, friendly text for each AppFailure. Semantics labels everywhere.
 2. DiscoverScreen with an exhaustive switch over the state: carousel of recent daily picks, topic chips that open Search, lazy masonry grid, pull to refresh, load more, offline message.
 Widget tests: "Try again" loads data; offline with cached items still shows the feed.
-Commits: "feat(ui): add artwork cards and state views", "feat(discover): add offline-ready feed".
+Do not commit. I will commit myself.
 ```
 
 **Проверка:** открыть ленту, включить авиарежим, перезапустить: лента на месте.
 
-**Git:** ветка `ui`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+**Коммиты** (делаешь сам, после проверки):
+```bash
+git add lib/ui/widgets test/widget/shared_widgets_test.dart
+git commit -m "feat(ui): add artwork cards and state views"
+git add -A
+git commit -m "feat(discover): add offline-ready feed"
+git push
+```
 
 **Что объяснить:**
 - Сетка ленивая: создаются только карточки рядом с экраном.
@@ -263,12 +309,19 @@ Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md, design/screens/ (Detail,
 2. CollectionsScreen and CollectionDetailScreen: live counts, notes, edit, delete with confirmation, empty state.
 3. One form sheet to create and edit a collection, with validation from CollectionsController. Sheet with checkboxes to add an artwork. Connect all Save buttons.
 Widget tests: artwork page content; an empty name shows "Enter a name".
-Commits: "feat(artwork): add tinted detail page", "feat(collections): add collections, form and notes".
+Do not commit. I will commit myself.
 ```
 
 **Проверка:** сохранить картину: закладка и счётчик меняются сразу, без обновления.
 
-**Git:** ветка `ui`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+**Коммиты** (делаешь сам, после проверки):
+```bash
+git add lib/ui/artwork test/widget/artwork_screen_test.dart
+git commit -m "feat(artwork): add tinted detail page"
+git add -A
+git commit -m "feat(collections): add collections, form and notes"
+git push
+```
 
 **Что объяснить:**
 - Экран получает id из маршрута и загружает картину через Notifier.
@@ -286,12 +339,19 @@ Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md, design/screens/ (Search,
 1. SearchScreen: field with clear button, suggestion chips, thin progress bar over the previous results, lazy results, empty and error states. No timer in the widget.
 2. SettingsScreen: System/Light/Dark, "Daily artwork", "Only on Wi-Fi", "Run now", "Notifications".
 3. Our own notification permission sheet once on first launch, then the Android dialog. The app works without the permission.
-Commits: "feat(search): add live search screen", "feat(settings): add theme, daily task and permission".
+Do not commit. I will commit myself.
 ```
 
 **Проверка:** «Run now» показывает уведомление с картиной. Тёмная тема сохраняется после перезапуска.
 
-**Git:** ветка `ui`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+**Коммиты** (делаешь сам, после проверки):
+```bash
+git add lib/ui/search
+git commit -m "feat(search): add live search screen"
+git add -A
+git commit -m "feat(settings): add theme, daily task and permission"
+git push
+```
 
 **Что объяснить:**
 - Поле передаёт текст в Notifier, а debounce находится там.
@@ -309,12 +369,19 @@ Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md and "Motion" in design/DE
 1. Animations without bounce or loops: Hero from card to detail (unique tag per source), AnimatedTheme fade to the artwork colour, save icon with AnimationController. Respect MediaQuery.disableAnimations.
 2. Widget test for the save button. Accessibility tests for all main screens in light and dark: tap target size, labels, contrast, text scale 1.5.
 3. Fix every problem the tests find.
-Commits: "feat(ui): add hero, tint and save animations", "test(ui): cover accessibility".
+Do not commit. I will commit myself.
 ```
 
 **Проверка:** `flutter test` и `flutter analyze` без ошибок. Открыть **PR 2**.
 
-**Git:** ветка `ui`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+**Коммиты** (делаешь сам, после проверки):
+```bash
+git add lib
+git commit -m "feat(ui): add hero, tint and save animations"
+git add -A
+git commit -m "test(ui): cover accessibility"
+git push
+```
 
 **Что объяснить:**
 - `Hero` плавно переносит картину с карточки на страницу.
@@ -343,12 +410,21 @@ Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md and docs/DEMO.md. Do step
 3. Check every path in REQUIREMENTS_MAP.md and set the real status; report gaps honestly.
 4. README.md in Russian: what the app does, Flutter track and why, light and dark screenshots (tell me which to take), setup, API, requirements table, extra credit, tests, the real project timeline from git log.
 5. Update the code samples and their explanations in DEMO.md to match the real files.
-Commits: "test: add integration test", "build: add release signing and icon", "docs: complete readme and demo".
+Do not commit. I will commit myself.
 ```
 
 **Проверка:** `flutter test integration_test` проходит на эмуляторе. Release APK установлен, в нём работают лента и уведомление. Открыть **PR 3**, B проверяет и вливает.
 
-**Git:** ветка `release`, коммитов: 3 (названия в конце промпта). Проверить `git log --oneline -3`, потом `git push`.
+**Коммиты** (делаешь сам, после проверки):
+```bash
+git add integration_test
+git commit -m "test: add integration test"
+git add android pubspec.yaml pubspec.lock
+git commit -m "build: add release signing and icon"
+git add -A
+git commit -m "docs: complete readme and demo"
+git push
+```
 
 **Что объяснить:**
 - Unit-тест проверяет класс, widget-тест — экран, интеграционный — всё приложение.
