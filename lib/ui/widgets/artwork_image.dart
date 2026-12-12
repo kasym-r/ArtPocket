@@ -15,6 +15,9 @@ abstract final class ArtworkImageWidth {
 
   /// Large images: the carousel and the artwork page.
   static const large = 843;
+
+  /// The full-screen viewer, where the user can zoom in.
+  static const zoom = 1686;
 }
 
 /// The picture of an artwork. Downloaded once, then read from the disk

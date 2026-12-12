@@ -16,3 +16,9 @@ String staleDataMessage(AppFailure failure) => switch (failure) {
   NotFoundFailure() ||
   UnknownFailure() => "Couldn't refresh. Showing saved artworks.",
 };
+
+/// Errors from a stream or a provider are typed as [Object]. Our own
+/// failures pass through; anything else becomes [UnknownFailure], so a raw
+/// exception never reaches the screen.
+AppFailure toFailure(Object error) =>
+    error is AppFailure ? error : const UnknownFailure();

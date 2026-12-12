@@ -41,15 +41,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Removes the screen first, so its database streams are cancelled.
-  /// Drift finishes the cancel on a timer, so fake time must move on before
-  /// the database is closed.
-  Future<void> closeDatabase(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 1));
-    await db.close();
-  }
-
   testWidgets('"Try again" loads the feed after an error', (tester) async {
     api.fail = true;
     await pumpDiscover(tester);
@@ -64,7 +55,7 @@ void main() {
     expect(find.text('Try again'), findsNothing);
     expect(find.text('Water Lilies'), findsOneWidget);
     expect(find.text('Nighthawks'), findsOneWidget);
-    await closeDatabase(tester);
+    await closeTestDatabase(tester, db);
   });
 
   testWidgets('offline with saved artworks still shows the feed', (
@@ -80,7 +71,7 @@ void main() {
     expect(find.text('Nighthawks'), findsOneWidget);
     expect(find.text('Offline. Showing saved artworks.'), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
-    await closeDatabase(tester);
+    await closeTestDatabase(tester, db);
   });
 
   testWidgets('the grid builds only the cards near the screen', (tester) async {
@@ -91,7 +82,7 @@ void main() {
     final built = find.byType(ArtworkCard).evaluate().length;
     expect(built, greaterThan(0));
     expect(built, lessThan(20));
-    await closeDatabase(tester);
+    await closeTestDatabase(tester, db);
   });
 
   test('daily picks are labelled by calendar day', () {
