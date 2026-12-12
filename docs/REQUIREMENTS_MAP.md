@@ -10,15 +10,15 @@
 
 | # | Требование | Файлы | Проверка | Шаги | Статус |
 |---|---|---|---|---|---|
-| 1 | 4+ экрана: лента, детали, форма | `ui/discover/discover_screen.dart`, `ui/artwork/artwork_screen.dart`, `ui/search/search_screen.dart`, `ui/collections/collections_screen.dart`, `ui/collections/collection_detail_screen.dart`, `ui/collections/widgets/collection_form_sheet.dart`, `ui/settings/settings_screen.dart` | `widget/discover_screen_test.dart`, `widget/artwork_screen_test.dart`, `widget/collection_form_test.dart` | B2-B4 | planned |
-| 2 | Ленивый список с реальными данными, кэш картинок | `ui/discover/widgets/artwork_grid.dart`, `ui/search/widgets/search_results.dart`, `ui/widgets/artwork_image.dart` | `widget/discover_screen_test.dart`, `widget/shared_widgets_test.dart` | B2-B4 | planned |
+| 1 | 4+ экрана: лента, детали, форма | `ui/discover/discover_screen.dart`, `ui/artwork/artwork_screen.dart`, `ui/search/search_screen.dart`, `ui/collections/collections_screen.dart`, `ui/collections/collection_detail_screen.dart`, `ui/collections/widgets/collection_form_sheet.dart`, `ui/settings/settings_screen.dart` | `widget/discover_screen_test.dart`, `widget/artwork_screen_test.dart`, `widget/collection_form_test.dart` | B2-B4 | planned (B2 готово: лента Discover, `widget/discover_screen_test.dart` проходит) |
+| 2 | Ленивый список с реальными данными, кэш картинок | `ui/discover/widgets/artwork_grid.dart`, `ui/search/widgets/search_results.dart`, `ui/widgets/artwork_image.dart` | `widget/discover_screen_test.dart`, `widget/shared_widgets_test.dart` | B2-B4 | planned (B2 готово: ленивая сетка и `artwork_image.dart` с кэшем, тесты проходят; `search_results.dart` в B4) |
 | 3 | Material 3, свои цвета, светлая и тёмная тема | `ui/theme/app_colors.dart`, `ui/theme/app_theme.dart` | `unit/app_theme_test.dart` | B1, B3, B4 | done |
 | 4* | Анимация | `ui/widgets/artwork_hero.dart`, `ui/widgets/save_button.dart`, `ui/artwork/artwork_screen.dart` | `widget/save_button_test.dart`; Hero: вручную, шаг 3 демо | B3, B5 | planned |
-| 5* | Доступность: подписи, 48 dp, контраст, крупный текст | `ui/widgets/artwork_image.dart`, `ui/shell/pill_nav_bar.dart`, `ui/theme/app_theme.dart` | `widget/accessibility_test.dart` | B1, B2, B5 | planned (B1: подписи и 48 dp у вкладок, контраст темы проверены в `widget/app_shell_test.dart` и `unit/app_theme_test.dart`) |
+| 5* | Доступность: подписи, 48 dp, контраст, крупный текст | `ui/widgets/artwork_image.dart`, `ui/shell/pill_nav_bar.dart`, `ui/theme/app_theme.dart` | `widget/accessibility_test.dart` | B1, B2, B5 | planned (B1: подписи и 48 dp у вкладок, контраст темы проверены в `widget/app_shell_test.dart` и `unit/app_theme_test.dart`; B2: Semantics у картинок, карточек, чипов и OfflinePill, проверены в `widget/shared_widgets_test.dart`) |
 | 6 | Состояние при повороте, реакция на фон и возврат | `ui/shell/app_shell.dart`, `ui/discover/discover_notifier.dart`, `ui/search/search_notifier.dart` | `widget/app_shell_test.dart`; поворот: вручную, шаг 7 демо | A4, B1 | done |
 | 7 | Логика в Notifier, не в UI | `ui/discover/discover_notifier.dart`, `ui/artwork/artwork_notifier.dart`, `ui/search/search_notifier.dart`, `ui/collections/collections_controller.dart`, `ui/settings/settings_notifier.dart` | `unit/discover_notifier_test.dart`, `unit/artwork_notifier_test.dart`, `unit/search_notifier_test.dart`, `unit/collections_controller_test.dart`, `unit/settings_notifier_test.dart` | A4 | done |
 | 8 | Вкладки, маршрут с аргументом (`artwork/:id`), кнопка «Назад» | `di/router.dart`, `ui/shell/app_shell.dart` | `widget/app_shell_test.dart`, `integration_test/app_flow_test.dart` | B1, B3, A5 | planned (B1 готово: вкладки, `artwork/:id`, `collections/:id`, «Назад»; ждёт интеграционный тест A5) |
-| 9 | Загрузка, ошибка с повтором, пусто, данные | `ui/discover/discover_state.dart`, `ui/search/search_state.dart`, `ui/widgets/state_views.dart`, `ui/widgets/skeletons.dart` | `unit/discover_notifier_test.dart`, `widget/discover_screen_test.dart` | A4, B2-B4 | planned |
+| 9 | Загрузка, ошибка с повтором, пусто, данные | `ui/discover/discover_state.dart`, `ui/search/search_state.dart`, `ui/widgets/state_views.dart`, `ui/widgets/skeletons.dart` | `unit/discover_notifier_test.dart`, `widget/discover_screen_test.dart` | A4, B2-B4 | done |
 | 10 | REST API в стиле Retrofit, типизированный JSON | `data/api/art_api.dart`, `data/api/artwork_dto.dart`, `data/api/dio_factory.dart` | `unit/artwork_dto_test.dart`, `unit/artwork_repository_test.dart` | A1, A2 | done |
 | 11 | Репозитории и внедрение зависимостей | `data/repositories/artwork_repository.dart`, `data/repositories/collection_repository.dart`, `data/repositories/settings_repository.dart`, `di/providers.dart` | `unit/artwork_repository_test.dart`, `integration_test/app_flow_test.dart` | A2 | planned |
 | 12 | База с 2+ таблицами, живой запрос, настройка, лента офлайн | `data/db/tables.dart`, `data/db/app_database.dart`, `data/repositories/collection_repository.dart`, `data/repositories/settings_repository.dart` | `unit/app_database_test.dart`, `unit/collection_repository_test.dart`, `unit/settings_repository_test.dart`, `unit/artwork_repository_test.dart` | A1-A3, B2-B4 | planned |
@@ -32,7 +32,7 @@
 
 | Функция | Файлы | Проверка | Шаги | Статус |
 |---|---|---|---|---|
-| Offline-first: UI читает только базу | `data/repositories/artwork_repository.dart`, `ui/discover/discover_notifier.dart` | `unit/artwork_repository_test.dart`, `widget/discover_screen_test.dart` | A2, B2 | planned |
+| Offline-first: UI читает только базу | `data/repositories/artwork_repository.dart`, `ui/discover/discover_notifier.dart` | `unit/artwork_repository_test.dart`, `widget/discover_screen_test.dart` | A2, B2 | done |
 | Периодическая задача с условиями и отменой в настройках | `background/daily_pick_scheduler.dart`, `ui/settings/settings_notifier.dart`, `ui/settings/settings_screen.dart` | `unit/settings_notifier_test.dart` | A3, A4, B4 | planned |
 | Поиск с debounce, старые результаты остаются | `ui/search/search_notifier.dart`, `ui/search/search_screen.dart` | `unit/search_notifier_test.dart` | A4, B4 | planned |
 | Миграция базы v1 → v2 | `data/db/app_database.dart`, `ui/collections/widgets/note_sheet.dart` | `unit/migration_test.dart` | A3, B3 | planned |
@@ -45,7 +45,7 @@
 | Требование | Где | Проверка | Статус |
 |---|---|---|---|
 | 5+ unit-тестов | `test/unit/` | `flutter test test/unit` | planned |
-| 3+ UI-теста | `test/widget/` | `flutter test test/widget` | planned |
+| 3+ UI-теста | `test/widget/` | `flutter test test/widget` | done |
 | Статический анализ | `analysis_options.yaml` | `flutter analyze`: 0 проблем | planned |
 | Нет HTTP и SQL в экранах | `lib/ui/` | `grep -rE "package:(dio\|retrofit\|drift\|shared_preferences)" lib/ui` ничего не находит | planned |
 | 15+ осмысленных коммитов | История Git | `git log --oneline` | planned |
