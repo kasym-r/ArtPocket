@@ -1,3 +1,4 @@
+import 'package:artpocket/data/api/api_headers.dart';
 import 'package:dio/dio.dart';
 
 const _baseUrl = 'https://api.artic.edu/api/v1/';
@@ -11,8 +12,7 @@ Dio createDio() {
       baseUrl: _baseUrl,
       connectTimeout: _connectTimeout,
       receiveTimeout: _receiveTimeout,
-      // The API asks every app to say who it is.
-      headers: {'AIC-User-Agent': 'ArtPocket (student project)'},
+      headers: artApiHeaders,
     ),
   );
 }

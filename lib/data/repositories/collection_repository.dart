@@ -40,6 +40,7 @@ class CollectionRepository {
           CollectionEntry(
             artwork: row.readTable(_db.artworks).toModel(),
             addedAt: row.readTable(_db.collectionItems).addedAt,
+            note: row.readTable(_db.collectionItems).note,
           ),
       ],
     );
@@ -97,16 +98,26 @@ class CollectionRepository {
         onConflict: DoNothing(),
       );
 
+  /// Saves a note for an artwork in a collection. Null removes the note.
+  Future<void> updateNote(int collectionId, int artworkId, String? note) {
+    final statement = _db.update(_db.collectionItems)
+      ..where((item) => _isItem(item, collectionId, artworkId));
+    return statement.write(CollectionItemsCompanion(note: Value(note)));
+  }
+
   /// Removes the artwork from the collection, but not from the database.
   Future<void> removeArtwork(int collectionId, int artworkId) {
     final statement = _db.delete(_db.collectionItems)
-      ..where(
-        (item) =>
-            item.collectionId.equals(collectionId) &
-            item.artworkId.equals(artworkId),
-      );
+      ..where((item) => _isItem(item, collectionId, artworkId));
     return statement.go();
   }
+
+  Expression<bool> _isItem(
+    $CollectionItemsTable item,
+    int collectionId,
+    int artworkId,
+  ) =>
+      item.collectionId.equals(collectionId) & item.artworkId.equals(artworkId);
 
   /// One row per collection and artwork. Left joins keep empty collections.
   JoinedSelectStatement<HasResultSet, dynamic> _collectionsWithArtworks() =>

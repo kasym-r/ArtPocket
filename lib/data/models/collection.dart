@@ -23,8 +23,15 @@ class Collection {
 
 /// One artwork inside a collection.
 class CollectionEntry {
-  const CollectionEntry({required this.artwork, required this.addedAt});
+  const CollectionEntry({
+    required this.artwork,
+    required this.addedAt,
+    this.note,
+  });
 
   final Artwork artwork;
   final DateTime addedAt;
+
+  /// The user's own note, or null.
+  final String? note;
 }

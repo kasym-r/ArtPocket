@@ -51,6 +51,9 @@ class CollectionItems extends Table {
   IntColumn get artworkId => integer().references(Artworks, #id)();
   DateTimeColumn get addedAt => dateTime()();
 
+  /// The user's own note. Added in schema version 2.
+  TextColumn get note => text().nullable()();
+
   /// The pair is unique: an artwork can be in a collection only once.
   @override
   Set<Column> get primaryKey => {collectionId, artworkId};

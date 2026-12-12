@@ -1264,8 +1264,22 @@ class $CollectionItemsTable extends CollectionItems
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
-  List<GeneratedColumn> get $columns => [collectionId, artworkId, addedAt];
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    collectionId,
+    artworkId,
+    addedAt,
+    note,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1305,6 +1319,12 @@ class $CollectionItemsTable extends CollectionItems
     } else if (isInserting) {
       context.missing(_addedAtMeta);
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -1326,6 +1346,10 @@ class $CollectionItemsTable extends CollectionItems
         DriftSqlType.dateTime,
         data['${effectivePrefix}added_at'],
       )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -1341,10 +1365,14 @@ class CollectionItemRow extends DataClass
   final int collectionId;
   final int artworkId;
   final DateTime addedAt;
+
+  /// The user's own note. Added in schema version 2.
+  final String? note;
   const CollectionItemRow({
     required this.collectionId,
     required this.artworkId,
     required this.addedAt,
+    this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1352,6 +1380,9 @@ class CollectionItemRow extends DataClass
     map['collection_id'] = Variable<int>(collectionId);
     map['artwork_id'] = Variable<int>(artworkId);
     map['added_at'] = Variable<DateTime>(addedAt);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     return map;
   }
 
@@ -1360,6 +1391,7 @@ class CollectionItemRow extends DataClass
       collectionId: Value(collectionId),
       artworkId: Value(artworkId),
       addedAt: Value(addedAt),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
 
@@ -1372,6 +1404,7 @@ class CollectionItemRow extends DataClass
       collectionId: serializer.fromJson<int>(json['collectionId']),
       artworkId: serializer.fromJson<int>(json['artworkId']),
       addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
@@ -1381,6 +1414,7 @@ class CollectionItemRow extends DataClass
       'collectionId': serializer.toJson<int>(collectionId),
       'artworkId': serializer.toJson<int>(artworkId),
       'addedAt': serializer.toJson<DateTime>(addedAt),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
@@ -1388,10 +1422,12 @@ class CollectionItemRow extends DataClass
     int? collectionId,
     int? artworkId,
     DateTime? addedAt,
+    Value<String?> note = const Value.absent(),
   }) => CollectionItemRow(
     collectionId: collectionId ?? this.collectionId,
     artworkId: artworkId ?? this.artworkId,
     addedAt: addedAt ?? this.addedAt,
+    note: note.present ? note.value : this.note,
   );
   CollectionItemRow copyWithCompanion(CollectionItemsCompanion data) {
     return CollectionItemRow(
@@ -1400,6 +1436,7 @@ class CollectionItemRow extends DataClass
           : this.collectionId,
       artworkId: data.artworkId.present ? data.artworkId.value : this.artworkId,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -1408,37 +1445,42 @@ class CollectionItemRow extends DataClass
     return (StringBuffer('CollectionItemRow(')
           ..write('collectionId: $collectionId, ')
           ..write('artworkId: $artworkId, ')
-          ..write('addedAt: $addedAt')
+          ..write('addedAt: $addedAt, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(collectionId, artworkId, addedAt);
+  int get hashCode => Object.hash(collectionId, artworkId, addedAt, note);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is CollectionItemRow &&
           other.collectionId == this.collectionId &&
           other.artworkId == this.artworkId &&
-          other.addedAt == this.addedAt);
+          other.addedAt == this.addedAt &&
+          other.note == this.note);
 }
 
 class CollectionItemsCompanion extends UpdateCompanion<CollectionItemRow> {
   final Value<int> collectionId;
   final Value<int> artworkId;
   final Value<DateTime> addedAt;
+  final Value<String?> note;
   final Value<int> rowid;
   const CollectionItemsCompanion({
     this.collectionId = const Value.absent(),
     this.artworkId = const Value.absent(),
     this.addedAt = const Value.absent(),
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CollectionItemsCompanion.insert({
     required int collectionId,
     required int artworkId,
     required DateTime addedAt,
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : collectionId = Value(collectionId),
        artworkId = Value(artworkId),
@@ -1447,12 +1489,14 @@ class CollectionItemsCompanion extends UpdateCompanion<CollectionItemRow> {
     Expression<int>? collectionId,
     Expression<int>? artworkId,
     Expression<DateTime>? addedAt,
+    Expression<String>? note,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (collectionId != null) 'collection_id': collectionId,
       if (artworkId != null) 'artwork_id': artworkId,
       if (addedAt != null) 'added_at': addedAt,
+      if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1461,12 +1505,14 @@ class CollectionItemsCompanion extends UpdateCompanion<CollectionItemRow> {
     Value<int>? collectionId,
     Value<int>? artworkId,
     Value<DateTime>? addedAt,
+    Value<String?>? note,
     Value<int>? rowid,
   }) {
     return CollectionItemsCompanion(
       collectionId: collectionId ?? this.collectionId,
       artworkId: artworkId ?? this.artworkId,
       addedAt: addedAt ?? this.addedAt,
+      note: note ?? this.note,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1483,6 +1529,9 @@ class CollectionItemsCompanion extends UpdateCompanion<CollectionItemRow> {
     if (addedAt.present) {
       map['added_at'] = Variable<DateTime>(addedAt.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1495,6 +1544,7 @@ class CollectionItemsCompanion extends UpdateCompanion<CollectionItemRow> {
           ..write('collectionId: $collectionId, ')
           ..write('artworkId: $artworkId, ')
           ..write('addedAt: $addedAt, ')
+          ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2336,6 +2386,7 @@ typedef $$CollectionItemsTableCreateCompanionBuilder =
       required int collectionId,
       required int artworkId,
       required DateTime addedAt,
+      Value<String?> note,
       Value<int> rowid,
     });
 typedef $$CollectionItemsTableUpdateCompanionBuilder =
@@ -2343,6 +2394,7 @@ typedef $$CollectionItemsTableUpdateCompanionBuilder =
       Value<int> collectionId,
       Value<int> artworkId,
       Value<DateTime> addedAt,
+      Value<String?> note,
       Value<int> rowid,
     });
 
@@ -2409,6 +2461,11 @@ class $$CollectionItemsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$CollectionsTableFilterComposer get collectionId {
     final $$CollectionsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -2470,6 +2527,11 @@ class $$CollectionItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CollectionsTableOrderingComposer get collectionId {
     final $$CollectionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2528,6 +2590,9 @@ class $$CollectionItemsTableAnnotationComposer
   });
   GeneratedColumn<DateTime> get addedAt =>
       $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   $$CollectionsTableAnnotationComposer get collectionId {
     final $$CollectionsTableAnnotationComposer composer = $composerBuilder(
@@ -2609,11 +2674,13 @@ class $$CollectionItemsTableTableManager
                 Value<int> collectionId = const Value.absent(),
                 Value<int> artworkId = const Value.absent(),
                 Value<DateTime> addedAt = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CollectionItemsCompanion(
                 collectionId: collectionId,
                 artworkId: artworkId,
                 addedAt: addedAt,
+                note: note,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2621,11 +2688,13 @@ class $$CollectionItemsTableTableManager
                 required int collectionId,
                 required int artworkId,
                 required DateTime addedAt,
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CollectionItemsCompanion.insert(
                 collectionId: collectionId,
                 artworkId: artworkId,
                 addedAt: addedAt,
+                note: note,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
