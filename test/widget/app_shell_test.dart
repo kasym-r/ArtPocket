@@ -1,36 +1,15 @@
 import 'package:artpocket/app.dart';
+import 'package:artpocket/data/db/app_database.dart';
 import 'package:artpocket/di/providers.dart';
 import 'package:artpocket/di/router.dart';
 import 'package:artpocket/ui/discover/discover_notifier.dart';
-import 'package:artpocket/ui/discover/discover_state.dart';
 import 'package:artpocket/ui/search/search_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Counts the lifecycle calls instead of searching.
-class _RecordingSearch extends SearchNotifier {
-  int pauses = 0;
-  int resumes = 0;
-
-  @override
-  void pause() => pauses++;
-
-  @override
-  void resume() => resumes++;
-}
-
-/// Counts the refresh checks and never touches the network or database.
-class _RecordingDiscover extends DiscoverNotifier {
-  int staleChecks = 0;
-
-  @override
-  DiscoverState build() => const DiscoverLoading();
-
-  @override
-  Future<void> refreshIfStale({DateTime? now}) async => staleChecks++;
-}
+import '../helpers/fakes.dart';
 
 /// A tab of the pill bar: a button with [label]. The screen titles carry the
 /// same words, so a plain text finder would match them too.
@@ -43,8 +22,9 @@ Finder tab(String label) => find.byWidgetPredicate(
 
 void main() {
   late ProviderContainer container;
-  late _RecordingSearch search;
-  late _RecordingDiscover discover;
+  late RecordingSearchNotifier search;
+  late RecordingDiscoverNotifier discover;
+  late AppDatabase db;
 
   Future<void> pumpApp(
     WidgetTester tester, {
@@ -52,13 +32,20 @@ void main() {
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final preferences = await SharedPreferences.getInstance();
-    search = _RecordingSearch();
-    discover = _RecordingDiscover();
+    search = RecordingSearchNotifier();
+    discover = RecordingDiscoverNotifier();
+    db = memoryDatabase();
     container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         searchProvider.overrideWith(() => search),
         discoverProvider.overrideWith(() => discover),
+        // The Collections tab reads the database and shows images.
+        appDatabaseProvider.overrideWithValue(db),
+        artApiProvider.overrideWithValue(
+          FakeArtApi([artworkDto(42, title: 'Water Lilies')]),
+        ),
+        imageCacheManagerProvider.overrideWithValue(FakeImageCacheManager()),
       ],
     );
     addTearDown(container.dispose);
@@ -71,14 +58,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  String location() => container
-      .read(routerProvider)
-      .routerDelegate
-      .currentConfiguration
-      .uri
-      .toString();
+  /// Every test here opens the app, so every test closes its database.
+  void testShell(String description, WidgetTesterCallback body) {
+    testWidgets(description, (tester) async {
+      await body(tester);
+      await closeTestDatabase(tester, db);
+    });
+  }
 
-  testWidgets('starts on Discover and switches tabs', (tester) async {
+  String location() => container.read(routerProvider).state.uri.toString();
+
+  testShell('starts on Discover and switches tabs', (tester) async {
     await pumpApp(tester);
     expect(location(), AppRoutes.discover);
 
@@ -91,7 +81,7 @@ void main() {
     expect(location(), AppRoutes.settings);
   });
 
-  testWidgets('every tab has a label and a 48 dp tap target', (tester) async {
+  testShell('every tab has a label and a 48 dp tap target', (tester) async {
     await pumpApp(tester);
 
     for (final label in ['Discover', 'Search', 'Collections', 'Settings']) {
@@ -103,7 +93,7 @@ void main() {
     }
   });
 
-  testWidgets('back on another tab returns to Discover', (tester) async {
+  testShell('back on another tab returns to Discover', (tester) async {
     await pumpApp(tester);
     await tester.tap(tab('Collections'));
     await tester.pumpAndSettle();
@@ -114,13 +104,15 @@ void main() {
     expect(location(), AppRoutes.discover);
   });
 
-  testWidgets('a collection opens inside its tab, back closes it', (
+  testShell('a collection opens inside its tab, back closes it', (
     tester,
   ) async {
     await pumpApp(tester);
     container.read(routerProvider).go(AppRoutes.collection(7));
     await tester.pumpAndSettle();
-    expect(find.text('Collection 7'), findsWidgets);
+    expect(location(), AppRoutes.collection(7));
+    // No collection 7 in the empty database.
+    expect(find.text('This collection no longer exists.'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -128,25 +120,22 @@ void main() {
     expect(location(), AppRoutes.collections);
   });
 
-  testWidgets('artwork/:id opens the artwork with its id', (tester) async {
+  testShell('artwork/:id opens the artwork, a bad id goes to Discover', (
+    tester,
+  ) async {
     await pumpApp(tester);
+    final router = container.read(routerProvider);
 
-    container.read(routerProvider).push(AppRoutes.artwork(42));
+    router.push(AppRoutes.artwork(42));
     await tester.pumpAndSettle();
+    expect(find.text('Water Lilies, 1906', findRichText: true), findsOneWidget);
 
-    expect(find.text('Artwork 42'), findsWidgets);
-  });
-
-  testWidgets('a wrong artwork id goes to Discover', (tester) async {
-    await pumpApp(tester);
-
-    container.read(routerProvider).go('/artwork/abc');
+    router.go('/artwork/abc');
     await tester.pumpAndSettle();
-
     expect(location(), AppRoutes.discover);
   });
 
-  testWidgets('the open tab survives a rotation', (tester) async {
+  testShell('the open tab survives a rotation', (tester) async {
     await pumpApp(tester);
     await tester.tap(tab('Search'));
     await tester.pumpAndSettle();
@@ -158,7 +147,7 @@ void main() {
     expect(location(), AppRoutes.search);
   });
 
-  testWidgets('pause stops the search, resume refreshes stale data', (
+  testShell('pause stops the search, resume refreshes stale data', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -186,7 +175,7 @@ void main() {
     expect(discover.staleChecks, 1);
   });
 
-  testWidgets('uses the saved theme mode', (tester) async {
+  testShell('uses the saved theme mode', (tester) async {
     await pumpApp(tester, prefs: {'theme_mode': 'dark'});
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));

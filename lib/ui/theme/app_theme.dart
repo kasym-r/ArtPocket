@@ -15,15 +15,17 @@ abstract final class AppTheme {
   /// "After hours museum".
   static ThemeData get dark => _build(AppColors.darkScheme);
 
+  /// The light or the dark theme.
+  static ThemeData forBrightness(Brightness brightness) =>
+      brightness == Brightness.dark ? dark : light;
+
   /// A theme tinted with the dominant colour of [artwork]. Without a colour
   /// it is the normal light or dark theme.
   static ThemeData forArtwork(Artwork artwork, Brightness brightness) {
     final seed = seedColorOf(artwork);
-    final isDark = brightness == Brightness.dark;
-    if (seed == null) return isDark ? dark : light;
+    if (seed == null) return forBrightness(brightness);
     return _build(
       ColorScheme.fromSeed(seedColor: seed, brightness: brightness),
-      readingColor: isDark ? AppColors.darkReading : AppColors.lightReading,
     );
   }
 
@@ -41,12 +43,10 @@ abstract final class AppTheme {
     ).toColor();
   }
 
-  static ThemeData _build(ColorScheme scheme, {Color? readingColor}) {
+  static ThemeData _build(ColorScheme scheme) {
     final isDark = scheme.brightness == Brightness.dark;
     final textTheme = AppTextStyles.textTheme(
-      readingColor:
-          readingColor ??
-          (isDark ? AppColors.darkReading : AppColors.lightReading),
+      readingColor: isDark ? AppColors.darkReading : AppColors.lightReading,
     );
     const pill = StadiumBorder();
     const minTapSize = Size(AppSizes.minTapTarget, AppSizes.minTapTarget);

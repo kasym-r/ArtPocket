@@ -1,5 +1,6 @@
 import 'package:artpocket/data/models/artwork.dart';
 import 'package:artpocket/di/router.dart';
+import 'package:artpocket/ui/collections/widgets/artwork_save_button.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
 import 'package:artpocket/ui/widgets/artwork_image.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// How far the gradient under the text reaches up, in logical pixels.
 const _captionTopPadding = 48.0;
+
+/// Room on the right of the caption for the Save button.
+const _saveButtonSpace = 112.0;
 
 /// Opacity of the middle of the gradient under the text.
 const _gradientMiddleOpacity = 0.95;
@@ -37,25 +41,39 @@ class DailyPickCard extends StatelessWidget {
     final when = pickedAt == null
         ? 'Artwork of the day'
         : pickedAgoLabel(pickedAt, now);
-    return Semantics(
-      button: true,
-      label: '$when: ${describeArtwork(artwork)}',
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: () => context.push(AppRoutes.artwork(artwork.id)),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.all(Radius.circular(AppRadius.xl)),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              ArtworkImage(artwork: artwork, width: ArtworkImageWidth.large),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: _Caption(artwork: artwork, when: when),
+    return ClipRRect(
+      borderRadius: const BorderRadius.all(Radius.circular(AppRadius.xl)),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Semantics(
+            button: true,
+            label: '$when: ${describeArtwork(artwork)}',
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () => context.push(AppRoutes.artwork(artwork.id)),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ArtworkImage(
+                    artwork: artwork,
+                    width: ArtworkImageWidth.large,
+                  ),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: _Caption(artwork: artwork, when: when),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          // Outside the card's label, so it stays a separate button.
+          PositionedDirectional(
+            end: AppSpacing.lg,
+            bottom: AppSpacing.lg,
+            child: ArtworkSaveButton(artwork: artwork, showLabel: true),
+          ),
+        ],
       ),
     );
   }
@@ -86,10 +104,10 @@ class _Caption extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpacing.lg,
           _captionTopPadding,
-          AppSpacing.lg,
+          _saveButtonSpace,
           AppSpacing.lg,
         ),
         child: Column(

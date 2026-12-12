@@ -1,4 +1,5 @@
 import 'package:artpocket/ui/artwork/artwork_screen.dart';
+import 'package:artpocket/ui/artwork/artwork_viewer_screen.dart';
 import 'package:artpocket/ui/collections/collection_detail_screen.dart';
 import 'package:artpocket/ui/collections/collections_screen.dart';
 import 'package:artpocket/ui/discover/discover_screen.dart';
@@ -17,6 +18,7 @@ abstract final class AppRoutes {
   static const settings = '/settings';
 
   static String artwork(int id) => '/artwork/$id';
+  static String artworkViewer(int id) => '/artwork/$id/view';
   static String collection(int id) => '$collections/$id';
 }
 
@@ -59,6 +61,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         redirect: _redirectIfBadId,
         builder: (context, state) => ArtworkScreen(artworkId: _idOf(state)),
+        routes: [
+          // The image alone, full screen, with zoom.
+          GoRoute(
+            path: 'view',
+            builder: (context, state) =>
+                ArtworkViewerScreen(artworkId: _idOf(state)),
+          ),
+        ],
       ),
     ],
   );
