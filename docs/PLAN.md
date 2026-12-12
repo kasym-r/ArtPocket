@@ -1,169 +1,296 @@
-# ArtPocket build plan (Sat 12.12 to Mon 14.12)
+# План ArtPocket
 
-Two people, two layers, two branches:
-- **A (data)**: API, database, repositories, background task, data tests. Branch `data`.
-- **B (UI)**: theme, navigation, screens, animations, widget tests. Branch `ui`.
+Демо: понедельник 14.12, утро. Всего **10 промптов**: 5 у студента A, 5 у студента B.
+Сначала A делает данные и логику, потом B делает экраны, в конце A собирает релиз.
 
-How to run each step in Claude Code:
-1. `git checkout <your branch> && git pull origin main` (get the other person's merged work).
-2. Start `claude`, press **Shift+Tab** for plan mode, paste the step prompt, read the plan, approve.
-3. Run the app and check the result yourself. Then `/clear` before the next step.
-4. At checkpoints, open a pull request to `main`; the other person reviews it and merges.
+Требования и файлы: [REQUIREMENTS_MAP.md](REQUIREMENTS_MAP.md). Сценарий показа: [DEMO.md](DEMO.md).
 
-Read every file Claude writes for your steps. At the demo either of you can be asked about any file.
+| Шаг | Кто | Когда | Что получится | Требования |
+|---|---|---|---|---|
+| A1 | A | Сб 14:00 | API и база данных | 10, 12 |
+| A2 | A | Сб 15:45 | Репозитории и DI | 10, 11, 12 + offline-first |
+| A3 | A | Сб 18:15 | Миграция и фоновая задача | 12, 13 + миграция, периодическая задача |
+| A4 | A | Сб 19:45 | Логика всех экранов | 7, 9 + поиск с debounce |
+| PR 1 | B проверяет | Сб 21:30 | `data` → `main` | |
+| B1 | B | Сб 22:15 | Тема и навигация | 3, 6, 8 |
+| B2 | B | Вс 09:00 | Лента Discover | 1, 2, 5, 9 |
+| B3 | B | Вс 12:00 | Картина и коллекции | 1, 2, 3, 8, 9, 12 |
+| B4 | B | Вс 15:00 | Поиск и настройки | 1, 2, 3, 9, 12, 13 |
+| B5 | B | Вс 16:30 | Анимации и UI-тесты | 4, 5, 9 |
+| PR 2 | A проверяет | Вс 18:30 | `ui` → `main` | |
+| A5 | A и B | Вс 19:00 | Интеграционный тест, APK, README | 8, 11 + тест, релиз |
+| Репетиция | A и B | Вс 22:00, Пн 07:30 | Два прогона DEMO.md | все |
 
----
+## Как работать
 
-## Step 0 (A, with B watching, 30 min)
+1. Перейти на свою ветку: `git switch data` или `git switch ui`.
+2. Запустить `claude`, включить plan mode (**Shift+Tab**), вставить промпт, прочитать план, одобрить.
+3. Проверить результат по пункту «Проверка».
+4. Прочитать код и ответить вслух на вопрос преподавателя. Потом `/clear`.
 
-Do this by hand, not with Claude:
+Каждый коммитит со своего аккаунта. PR вливаем через **Create a merge commit**, без squash.
+
+**Перед A1** (A, вручную):
 ```bash
-flutter create --org kg.artpocket --project-name artpocket --platforms android artpocket
-cd artpocket
-# copy everything from the starter kit into this folder (CLAUDE.md, .claude/, docs/, assets/, design/, flutter_launcher_icons.yaml)
-# copy the Stitch export: design/DESIGN.md and design/screens/*.png
-git init && git add . && git commit -m "chore: create flutter project with design and rules"
+git add CLAUDE.md docs
+git commit -m "docs: add plan, requirements map and demo script"
+git push
+git switch -c data && git push -u origin data
 ```
-Create an empty GitHub repo `artpocket`, push, add B and the professor as collaborators. B clones it.
-Then A: `git checkout -b data`, B: `git checkout -b ui`.
+
+**Пока A работает**, B не трогает `lib/`: готовит эмулятор (Android 13+), смотрит дизайн, читает коммиты A. **Пока B работает**, A проверяет экраны на эмуляторе и репетирует демо.
 
 ---
 
-## Saturday afternoon
+# Студент A: данные и логика (ветка `data`)
 
-### A1. Packages and API
-```
-Read CLAUDE.md and docs/PLAN.md. Do step A1 only.
-Add all packages from CLAUDE.md "Stack" with flutter pub add (dev ones as dev:). Pin flutter_riverpod to ^2.6.1 and flutter_local_notifications to ^19.4.2.
-Android: add INTERNET and POST_NOTIFICATIONS permissions to AndroidManifest.xml, set android:label="ArtPocket", and enable core library desugaring in android/app/build.gradle.kts (needed by flutter_local_notifications).
-Create the retrofit API in lib/data/api/: GET artworks (page, limit, fields), GET artworks/{id}, GET artworks/search (q, page, limit, fields). Fields: id,title,artist_display,date_display,image_id,description,medium_display,thumbnail,color. Typed json_serializable DTOs, including thumbnail (alt_text, width, height, lqip) and color (h, s, l as num). Add a Dio factory with timeouts and the header AIC-User-Agent: "ArtPocket (student project)".
-Create test/helpers/fakes.dart with a FakeArtApi (configurable list, a `fail` flag that throws a DioException) and a DTO builder.
-Commit.
-```
+## A1. API и база данных
 
-### A2. Database v1
 ```
-Do step A2 only. Create the drift database in lib/data/db/ with schemaVersion 1:
-- artworks: id (PK), title, artist, dateDisplay, description, imageId, altText, medium, aspectRatio (real), colorHue, colorSaturation, colorLightness (real), lqip, feedOrder (nullable int), fetchedAt, pickedAt (nullable datetime: when the daily task picked it).
-- collections: id (autoincrement), name (1-40 chars), description, createdAt.
-- collection_items: collectionId (FK, cascade delete), artworkId (FK), addedAt; PK (collectionId, artworkId).
-Turn on foreign keys in beforeOpen. AppDatabase.defaults() uses driftDatabase(name: 'artpocket', native: DriftNativeOptions(shareAcrossIsolates: true)).
-Add an extension on Artwork: imageUrl({width}) for the IIIF URL, artistName (first line of artist), artistOrigin (the other lines), displayRatio (aspectRatio clamped to 0.5..1.8, default 0.8).
-Add memoryDatabase() to test/helpers/fakes.dart. Commit.
+Read CLAUDE.md, docs/PLAN.md and docs/REQUIREMENTS_MAP.md. Do step A1 only, using the file paths from the map.
+1. Add all packages from CLAUDE.md "Stack" (flutter_riverpod ^2.6.1, flutter_local_notifications ^19.4.2) and make build_runner work. Android: INTERNET and POST_NOTIFICATIONS permissions in the main manifest, label "ArtPocket", core library desugaring.
+2. Retrofit ArtApi for https://api.artic.edu/api/v1/: artworks list, artwork by id, search. Typed nullable DTOs for id, title, artist_display, date_display, image_id, description, medium_display, thumbnail, color. Dio with timeouts and header AIC-User-Agent "ArtPocket (student project)".
+3. Drift schema version 1: artworks (with nullable feedOrder and pickedAt), collections (name 1-40 chars), collection_items (two foreign keys, cascade delete from collections, composite primary key). Enable foreign keys. Share the database across isolates. No note column yet.
+4. Immutable models Artwork, Collection, CollectionEntry without drift imports.
+5. test/helpers/fakes.dart with FakeArtApi and memoryDatabase(). Tests for JSON parsing and the database.
+Commits: "feat(api): add typed art institute client", "feat(db): add drift schema v1 and models".
 ```
 
-### A3. Repositories and DI
-```
-Do step A3 only.
-- ArtworkRepository(api, db): watchFeed(), fetchFeedPage(page) (offline-first: upsert into drift, page 1 resets feedOrder, skip artworks without image), watchArtwork(id), ensureArtwork(id), search(query) (caches results; when offline falls back to a LIKE search in the database, rethrows if nothing is cached), watchRecentPicks(limit 3) ordered by pickedAt desc, pickDailyArtwork() (random page, sets pickedAt = now), watchByArtist(name) for "More by".
-- CollectionRepository(db): watchCollections() with item counts, watchCollection(id), watchEntries(id), watchCollectionIdsFor(artworkId), create, update, delete, addArtwork, removeArtwork.
-- SettingsRepository(prefs): themeMode, dailyPickEnabled (default true), wifiOnly, permissionAsked.
-- lib/di/providers.dart with Riverpod providers for all of them (sharedPreferencesProvider is overridden in main).
-- A user-friendly error message helper in lib/data/errors.dart, so the UI never imports dio.
-Unit tests: repository feed + offline search fallback, collections create/rename/delete with counts. Commit.
-```
-**Checkpoint 1:** A opens a PR `data -> main`, B reviews and merges.
+**Проверка:** `flutter test` проходит.
 
-### B1. Theme, fonts, navigation (in parallel with A1-A3)
-```
-Read CLAUDE.md, design/DESIGN.md and the screenshots in design/screens/. Do step B1 only.
-- Register the fonts in assets/fonts/ in pubspec.yaml: "Newsreader" (Regular, Medium 500, Italic), "Newsreader Display" (Regular, Italic), "Schibsted Grotesk" (400, 500, 600).
-- lib/ui/theme/: dark and light ColorSchemes with the exact colours from DESIGN.md, ThemeData for both, and a ThemeExtension with our text styles (artist, meta, title italic, titleLarge, display, body). Pill-shaped buttons and chips, rounded image radius 16.
-- AppTheme.forArtwork(base, hue, saturation, lightness): a ColorScheme.fromSeed from the artwork colour with a dark (or light) tinted surface.
-- lib/di/router.dart: go_router StatefulShellRoute.indexedStack with 4 tabs and the floating pill bottom bar from the design (active tab shows its label, others icons only with Semantics labels). Placeholder screens for now.
-- app.dart with MaterialApp.router, theme, darkTheme, themeMode (temporary: ThemeMode.dark).
-Commit.
-```
+**Что объяснить:**
+- Retrofit генерирует HTTP-код по интерфейсу, а dio выполняет запросы.
+- DTO повторяет JSON. Модель `Artwork` используется в приложении.
+- В базе три таблицы: картины, коллекции и связь между ними.
+- Связь «многие ко многим»: картина может быть в нескольких коллекциях.
+- При удалении коллекции удаляются только связи, а картины остаются.
 
-### B2. Shared widgets (before A3 is merged, use only stub data)
+**Вопрос:** *Что будет, если API вернёт null?* Поля в DTO nullable, поэтому приложение не упадёт. Картины без изображения мы пропускаем.
+
+## A2. Репозитории и DI
+
 ```
-Do step B2 only. In lib/ui/widgets/ build, matching the design:
-- ArtworkImage: cached network image with the lqip preview as placeholder and error widget.
-- ArtworkCard (masonry item: image in real ratio, radius 16, artist + italic title) and ArtworkRow (64x80 thumbnail, artist, italic title, date).
-- State views: skeleton loading (shapes like the design, no spinner), ErrorView with "Try again", EmptyView with an action, OfflinePill.
-- A widgets gallery screen under /dev (debug builds only) showing them with hardcoded sample values, so we can check them before the data layer is merged.
-Commit.
+Read CLAUDE.md, docs/PLAN.md and docs/REQUIREMENTS_MAP.md. Do step A2 only, using the file paths from the map.
+1. Sealed AppFailure (offline, server, not found, unknown). Repositories convert DioException into it.
+2. ArtworkRepository, offline-first: watchFeed, fetchFeedPage (upsert in a transaction, page 1 resets feedOrder, skip artworks without image, never erase pickedAt), watchArtwork, ensureArtwork, search (store results and read them back from drift; offline: LIKE search in the database), watchByArtist, watchRecentPicks, pickDailyArtwork.
+3. CollectionRepository: watch collections with item counts and 3 covers, watch one collection, its entries and the collections of an artwork; create, update, delete, add and remove artwork.
+4. SettingsRepository: theme mode, daily pick on/off, Wi-Fi only, permission asked.
+5. lib/di/providers.dart as the dependency graph.
+Test with FakeArtApi and memoryDatabase(): no duplicates after refresh, cached data survives a failed refresh, offline search, live collection counts, settings are saved.
+Commits: "feat(data): add offline-first artwork repository", "feat(data): add collections, settings and di graph".
 ```
 
----
+**Проверка:** `flutter test` проходит.
 
-## Saturday evening (after Checkpoint 1)
+**Что объяснить:**
+- База данных — единственный источник правды. API пишет в неё, экран читает из неё.
+- Upsert: вставить запись или обновить, если такой id уже есть.
+- Drift через `watch()` сам присылает новые данные после каждой записи.
+- Репозиторий получает API и базу через конструктор. Это и есть DI.
+- Ошибки dio превращаются в наш тип `AppFailure`.
 
-### B3. Discover and Artwork detail
-```
-Do step B3 only. Using the providers from lib/di/providers.dart:
-- DiscoverNotifier (state: items, refreshing, loadingMore, error; a sealed view type Loading/Error/Empty/Data). Pull to refresh, load more near the end.
-- DiscoverScreen as in design/screens/discover_*.png: wordmark, carousel of recent picks ("Today", "Yesterday", "2 days ago"), chips that open the Search tab with that query, masonry grid (SliverMasonryGrid). OfflinePill when the refresh failed but items are shown.
-- ArtworkScreen as in detail_*.png: full-bleed image, AnimatedTheme with AppTheme.forArtwork, wall label, "Add to collection" button (opens a sheet; wire it in B4), description, "More by" row. The route is /discover/artwork/:id (also under search and collections); pass the Artwork in go_router extra so the first frame has it.
-- Tapping the image opens a full-screen viewer (InteractiveViewer, 843px image, close button).
-Commit after each screen.
-```
+**Вопрос:** *Что будет в авиарежиме?* Запрос не пройдёт, но лента останется на экране, потому что она читается из базы.
 
-### A4. Background task and notifications
+## A3. Миграция и фоновая задача
+
 ```
-Do step A4 only.
-- lib/background/: WorkManager callbackDispatcher that calls ArtworkRepository.pickDailyArtwork() and shows a notification with a big picture of the artwork (download the 400px image to a temp file for BigPictureStyleInformation; fall back to big text). A DailyPickScheduler interface + Workmanager implementation: ensureScheduled (keep), schedule (replace) with NetworkType.connected or unmetered (Wi-Fi only), cancel, runNow (one-off).
-- NotificationService interface + implementation with requestPermission() for Android 13+.
-- main.dart: init prefs, notifications, Workmanager; ensureScheduled if enabled; ProviderScope overrides.
-- SettingsNotifier in lib/ui/settings/settings_notifier.dart: theme mode, daily pick on/off (schedules/cancels), wifi only (reschedules), runNow, requestPermission, markPermissionAsked.
-- Unit tests for SettingsNotifier with a mocktail scheduler. Commit.
+Read CLAUDE.md, docs/PLAN.md and docs/REQUIREMENTS_MAP.md. Do step A3 only, using the file paths from the map.
+1. Schema version 2: nullable note in collection_items, onUpgrade step, updateNote in CollectionRepository. The test creates a real v1 database with raw SQL, opens it as v2 and checks that old rows survive and a note can be saved.
+2. WorkManager: the callback opens its own API and database, calls runDailyPick (pickDailyArtwork + notification) and asks for a retry when offline. DailyPickScheduler: every 24 hours, network or Wi-Fi-only constraint, cancel, runNow.
+3. NotificationService: Android 13+ permission, notification with the artwork picture, text only as fallback.
+4. Initialise everything in main.dart. Test runDailyPick with fakes.
+Commits: "feat(db): add notes with tested v2 migration", "feat(background): add daily artwork task".
 ```
 
-### B4. Collections, form, Settings
+**Проверка:** `flutter test` проходит. Уведомление проверим в шаге B4.
+
+**Что объяснить:**
+- `schemaVersion` — версия структуры базы. `onUpgrade` обновляет старую базу.
+- Новая колонка nullable, поэтому старые данные не ломаются.
+- WorkManager запускает задачу, даже когда приложение закрыто.
+- Задача работает в отдельном isolate, поэтому сама создаёт базу и API.
+- Constraints: задача ждёт интернет или Wi-Fi.
+
+**Вопрос:** *Задача запускается точно в одно время?* Нет. Android сам выбирает момент, чтобы экономить батарею.
+
+## A4. Логика экранов
+
 ```
-Do step B4 only, matching the design PNGs:
-- CollectionsScreen (fanned 3-card decks, "New collection" dashed card, empty state), CollectionDetailScreen (masonry, notes, Edit, Delete with a confirm dialog).
-- CollectionsController (Notifier) with validateName (non-empty, max 40), save (create or edit, optionally adding an artwork), delete, setMembership.
-- "New collection" bottom sheet with Form validation ("Enter a name"), used for create and edit. "Add to collection" sheet with checkboxes + "New collection".
-- SettingsScreen wired to SettingsNotifier: segmented System/Light/Dark, switches, Run now, Notifications. Make app.dart use the saved theme mode.
-- Notification permission sheet (design: notification_permission.png) shown once on first launch, then the system dialog.
-Commit after each screen.
+Read CLAUDE.md, docs/PLAN.md and docs/REQUIREMENTS_MAP.md. Do step A4 only, using the file paths from the map. Notifiers only, no widgets.
+1. DiscoverNotifier with a sealed state (loading, error, empty, data): refresh, loadMore, retry, refreshIfStale after 5 minutes. A failed refresh keeps the old items. ArtworkNotifier by id.
+2. SearchNotifier with a sealed state: 400 ms debounce, keeps previous results while loading, ignores late responses, pause and resume.
+3. CollectionsController: name validation ("Enter a name", max 40), save, delete, membership, notes.
+4. SettingsNotifier: theme, daily pick (schedule or cancel), Wi-Fi only (reschedule), run now, notification permission.
+Unit tests for every notifier; mocktail for the scheduler and notifications.
+Commits: "feat(state): add discover, artwork and search notifiers", "feat(state): add collections and settings notifiers".
 ```
 
-### B5. Search
-```
-Do step B5 only. SearchNotifier with a 400 ms debounce, keeps previous results while loading, ignores stale responses, pause()/resume() for app lifecycle. SearchScreen as in search*.png: field, suggestion chips, thin progress bar, results, "Nothing found" and error states. Accept an initial query from the Discover chips. Commit.
-```
-**Checkpoint 2 (Saturday night):** both PRs merged, app runs end to end.
+**Проверка:** `flutter test` и `flutter analyze` без ошибок. Открыть **PR 1**.
 
----
+**Что объяснить:**
+- Notifier хранит состояние экрана и логику. Виджет только рисует.
+- Sealed class: экран всегда ровно в одном состоянии, и компилятор проверяет все случаи.
+- Debounce: ждём 400 мс после последней буквы, потом делаем один запрос.
+- У запроса есть номер, поэтому старый ответ не заменит новый.
+- Проверка формы находится в контроллере, её легко тестировать.
 
-## Sunday
+**Вопрос:** *Почему логика не в виджете?* Её можно тестировать без экрана, и состояние не теряется при повороте.
 
-### A5. Migration, lifecycle, tests
-```
-Do step A5 only.
-- Schema v2: add collection_items.note (nullable). Migration in onUpgrade, and test/unit/migration_test.dart that creates a v1 database with raw SQL, opens it as v2, and checks rows survive and note works. Add "Edit note" to collection detail through CollectionsController.
-- AppShell lifecycle: AppLifecycleListener; on resume refresh the feed if older than 5 minutes and re-read recent picks; on pause pause the search debounce.
-- Unit tests until we have at least 5 meaningful ones: DiscoverNotifier states, SearchNotifier debounce + keeps results, CollectionsController validation.
-Commit.
-```
+## PR 1
 
-### B6. Animations
-```
-Do step B6 only. Each animation answers a user action; skip all when MediaQuery.disableAnimations is true. Commit after each.
-1. Card -> detail Hero, corner radius animating 16 -> 0 in flightShuttleBuilder.
-2. Detail background fades from the base surface to the artwork tint (AnimatedTheme 600 ms) - check it works.
-3. Discover grid parallax: images move slightly slower than the scroll.
-4. Save: bookmark fills with a scale bounce, and a small thumbnail flies to the Collections tab icon (Overlay + Tween).
-5. Collection decks fan out further while pressed.
-```
-
-### B7. Widget tests and integration test
-```
-Do step B7 only. Widget tests (stub notifiers/providers, artworks with no imageId): Discover shows error + working "Try again"; the collection form blocks an empty name; the artwork screen shows title and "Add to collection". Integration test in integration_test/: Discover -> artwork -> new collection -> Collections tab -> collection detail, with FakeArtApi and memoryDatabase(). Commit.
-```
-
-### A6. Release build and README
-```
-Do step A6 only. Release signing from android/key.properties (gitignored; tell me the keytool command to run myself, never generate passwords yourself). App icon: run flutter_launcher_icons with flutter_launcher_icons.yaml. Build flutter build apk --release.
-README.md: what the app does, track and why, light + dark screenshots (tell us which to take), setup steps, API used, the requirements table with real file paths, extra credit list, how to run tests.
-Then run the requirements-checker agent and fix what it finds. Commit.
+B запускает `flutter analyze` и `flutter test`, задаёт A минимум 2 вопроса по коду и вливает PR. Потом B:
+```bash
+git switch main && git pull && git switch -c ui && git push -u origin ui
 ```
 
 ---
 
-## Monday morning (together, no Claude)
-1. `flutter analyze` = 0, `flutter test` passes, release APK installed on the demo phone.
-2. Full demo: launch, rotate, open artwork, add to a new collection, search, dark/light switch + restart, Settings > Run now -> notification, airplane mode + restart -> saved artworks and collections.
-3. A explains B's screens to B, B explains A's repositories to A.
+# Студент B: интерфейс (ветка `ui`)
+
+## B1. Тема и навигация
+
+```
+Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md and design/DESIGN.md. Do step B1 only, using the file paths from the map.
+1. Register the bundled fonts. Material 3 light and dark themes with the exact DESIGN.md colours; spacing, radii and durations as constants; 48 dp tap targets. AppTheme.forArtwork builds a ColorScheme.fromSeed from the artwork colour. Test the text contrast.
+2. app.dart with the saved theme mode instead of the counter app.
+3. go_router with StatefulShellRoute.indexedStack: Discover, Search, Collections, Settings; routes artwork/:id and collections/:id; the floating pill bar from design/reference/discover.html. Placeholder screens. Back from another tab returns to Discover.
+4. AppLifecycleListener in the shell: on pause stop the search timer, on resume refresh stale data. Widget test for tabs and lifecycle.
+Commits: "feat(theme): add light, dark and artwork themes", "feat(nav): add tabs, routes and lifecycle handling".
+```
+
+**Проверка:** вкладки работают, тема меняется вместе с темой телефона, после поворота открыта та же вкладка.
+
+**Что объяснить:**
+- Все цвета берутся из темы, на экранах нет цветов в коде.
+- `ColorScheme.fromSeed` строит палитру из одного цвета картины.
+- У каждой вкладки своя история переходов.
+- `artwork/:id` — маршрут с аргументом.
+- `AppLifecycleListener` сообщает, что приложение свернули или открыли.
+
+**Вопрос:** *Что происходит при повороте?* Виджеты строятся заново под новый размер, а состояние остаётся в Notifier.
+
+## B2. Лента Discover
+
+```
+Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md, design/screens/Discover.png and design/reference/discover*.html. Do step B2 only, using the file paths from the map.
+1. Shared widgets: cached artwork image with lqip placeholder and error image, artwork card and row, skeletons, ErrorView with "Try again", EmptyView, OfflinePill, friendly text for each AppFailure. Semantics labels everywhere.
+2. DiscoverScreen with an exhaustive switch over the state: carousel of recent daily picks, topic chips that open Search, lazy masonry grid, pull to refresh, load more, offline message.
+Widget tests: "Try again" loads data; offline with cached items still shows the feed.
+Commits: "feat(ui): add artwork cards and state views", "feat(discover): add offline-ready feed".
+```
+
+**Проверка:** открыть ленту, включить авиарежим, перезапустить: лента на месте.
+
+**Что объяснить:**
+- Сетка ленивая: создаются только карточки рядом с экраном.
+- Лента читается из базы, а не прямо из ответа API.
+- Картинки сохраняются на диск через `cached_network_image`.
+- `lqip` — маленькое превью, пока грузится картинка.
+- Четыре состояния: загрузка, ошибка с повтором, пусто, данные.
+
+**Вопрос:** *Как доказать, что данные из базы?* Включить авиарежим и перезапустить: лента всё равно видна.
+
+## B3. Картина и коллекции
+
+```
+Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md, design/screens/ (Detail, Collections) and design/reference/ (artwork_detail, full_screen_viewer, collection, new_collection). Do step B3 only, using the file paths from the map.
+1. ArtworkScreen by id: image, artist, title, date, medium, description, "Add to collection", "More by" row, AnimatedTheme with the artwork colour, full-screen zoom viewer. Loading, error and not-found states.
+2. CollectionsScreen and CollectionDetailScreen: live counts, notes, edit, delete with confirmation, empty state.
+3. One form sheet to create and edit a collection, with validation from CollectionsController. Sheet with checkboxes to add an artwork. Connect all Save buttons.
+Widget tests: artwork page content; an empty name shows "Enter a name".
+Commits: "feat(artwork): add tinted detail page", "feat(collections): add collections, form and notes".
+```
+
+**Проверка:** сохранить картину: закладка и счётчик меняются сразу, без обновления.
+
+**Что объяснить:**
+- Экран получает id из маршрута и загружает картину через Notifier.
+- Цвет страницы приходит из API и становится темой.
+- Одна форма для создания и редактирования.
+- Счётчик обновляет поток drift, а не кнопка.
+- `TextEditingController` создаётся в `initState` и закрывается в `dispose`.
+
+**Вопрос:** *Покажите, как база обновляет экран.* Добавляем картину в коллекцию, и счётчик меняется сам: экран следит за запросом через `watch()`.
+
+## B4. Поиск и настройки
+
+```
+Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md, design/screens/ (Search, Settings) and design/reference/ (search, settings, notification). Do step B4 only, using the file paths from the map.
+1. SearchScreen: field with clear button, suggestion chips, thin progress bar over the previous results, lazy results, empty and error states. No timer in the widget.
+2. SettingsScreen: System/Light/Dark, "Daily artwork", "Only on Wi-Fi", "Run now", "Notifications".
+3. Our own notification permission sheet once on first launch, then the Android dialog. The app works without the permission.
+Commits: "feat(search): add live search screen", "feat(settings): add theme, daily task and permission".
+```
+
+**Проверка:** «Run now» показывает уведомление с картиной. Тёмная тема сохраняется после перезапуска.
+
+**Что объяснить:**
+- Поле передаёт текст в Notifier, а debounce находится там.
+- Пока идёт запрос, старые результаты остаются на экране.
+- Настройки лежат в `shared_preferences`, потому что это простые значения.
+- Выключатель отменяет задачу WorkManager.
+- На Android 13+ уведомления требуют разрешения пользователя.
+
+**Вопрос:** *Что, если пользователь запретит уведомления?* Картина дня всё равно сохранится в базе и появится в Discover.
+
+## B5. Анимации и UI-тесты
+
+```
+Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md and "Motion" in design/DESIGN.md. Do step B5 only, using the file paths from the map.
+1. Animations without bounce or loops: Hero from card to detail (unique tag per source), AnimatedTheme fade to the artwork colour, save icon with AnimationController. Respect MediaQuery.disableAnimations.
+2. Widget test for the save button. Accessibility tests for all main screens in light and dark: tap target size, labels, contrast, text scale 1.5.
+3. Fix every problem the tests find.
+Commits: "feat(ui): add hero, tint and save animations", "test(ui): cover accessibility".
+```
+
+**Проверка:** `flutter test` и `flutter analyze` без ошибок. Открыть **PR 2**.
+
+**Что объяснить:**
+- `Hero` плавно переносит картину с карточки на страницу.
+- `AnimatedTheme` анимируется сам, а `AnimationController` запускаем мы.
+- Если в Android выключены анимации, приложение их не показывает.
+- Semantics — подписи, которые читает TalkBack.
+- Widget-тест проверяет экран без телефона и без интернета.
+
+**Вопрос:** *Почему в тестах fake API?* Тест быстрый, всегда даёт один результат, и можно специально вызвать ошибку.
+
+## PR 2
+
+A проверяет все экраны: светлая и тёмная тема, поворот, авиарежим. Задаёт B минимум 2 вопроса и вливает PR.
+
+---
+
+# Финал: A5 (A запускает, B рядом)
+
+```bash
+git switch main && git pull && git switch -c release
+```
+```
+Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md and docs/DEMO.md. Do step A5 only.
+1. integration_test/app_flow_test.dart with FakeArtApi and memoryDatabase(): Discover, artwork, new collection, Collections tab, collection detail, back.
+2. Release signing from android/key.properties (never commit it). Give me the keytool command; I type the passwords myself. Generate launcher icons and build the release APK.
+3. Check every path in REQUIREMENTS_MAP.md and set the real status; report gaps honestly.
+4. README.md in Russian: what the app does, Flutter track and why, light and dark screenshots (tell me which to take), setup, API, requirements table, extra credit, tests, the real project timeline from git log.
+5. Update the code samples and their explanations in DEMO.md to match the real files.
+Commits: "test: add integration test", "build: add release signing and icon", "docs: complete readme and demo".
+```
+
+**Проверка:** `flutter test integration_test` проходит на эмуляторе. Release APK установлен, в нём работают лента и уведомление. PR влит в `main`.
+
+**Что объяснить:**
+- Unit-тест проверяет класс, widget-тест — экран, интеграционный — всё приложение.
+- Подпись APK доказывает, что обновление от того же автора.
+- Ключ и пароли не хранятся в Git.
+- Release быстрее debug, потому что код скомпилирован заранее.
+- Таблица в README показывает файл и тест для каждого требования.
+
+**Вопрос:** *Почему все коммиты за два дня?* Мы начали поздно. История настоящая, и в README это написано.
+
+---
+
+## Важно
+
+- **Бонусы:** спросить преподавателя, дают ли баллы первые 2 бонуса пары. Если нет, шесть бонусов дадут +8. Тогда для +10 нужен седьмой: список и картина рядом на экране шире 600 dp. Делаем его, только если всё остальное готово к 21:30 воскресенья.
+- **Git:** правило «2 недели» выполнить нельзя, часть баллов можно потерять. Будет около 22 настоящих коммитов. Даты не подделываем.
+- **Если не успеваем:** убрать просмотр на весь экран и ряд «More by». Не убирать офлайн, тесты, фоновую задачу и репетицию.
+- **После 22:00 воскресенья** новый код не пишем.
