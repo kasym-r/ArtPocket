@@ -22,7 +22,7 @@
 | 9 | 6:30 | Settings: показать переключатели, нажать Run now, открыть уведомление | «WorkManager делает это раз в день. Здесь задачу можно отменить или разрешить только по Wi-Fi». | 13, фоновая задача |
 | 10 | 7:30 | Discover: новая картина дня. Добавить картину в коллекцию, показать счётчик | «Мы ничего не обновляли вручную. Экран следит за базой». | 12 |
 | 11 | 8:20 | `flutter test test/unit/migration_test.dart` | «Тест создаёт базу версии 1, обновляет до версии 2 и проверяет, что данные целы». | тесты, миграция |
-| 12 | 9:00 | Таблица в README | «Для каждого требования указаны файл и тест. Мы работали только эти выходные, и история Git это честно показывает». | README |
+| 12 | 9:00 | Таблица в README | «Для каждого требования указаны файл и тест. Мы начали поздно, и даты в истории Git это честно показывают». | README |
 
 **Если что-то сломалось**
 
@@ -48,52 +48,73 @@
 
 ## Разбор кода
 
-Это **запланированный** код. В шаге A5 он заменяется настоящим. Обычно спрашивают один фрагмент, но знать нужно все три.
+Код ниже скопирован из проекта. Обычно спрашивают один фрагмент, но знать нужно все три.
 
 ### 1. Репозиторий: загрузка ленты
+
+`lib/data/repositories/artwork_repository.dart`
 
 ```dart
 Future<void> fetchFeedPage(int page) async {
   final response = await _guard(
-    () => _api.getArtworks(page, feedPageSize, artworkFields),
+    () => _api.getArtworks(page: page, limit: feedPageSize),
   );
-  final withImages = response.data.where((dto) => dto.imageId != null).toList();
+  final artworks = _withImages(response.data);
   final firstOrder = (page - 1) * feedPageSize;
   await _db.transaction(() async {
     if (page == 1) await _clearFeedOrder();
-    for (final (index, dto) in withImages.indexed) {
-      await _db
-          .into(_db.artworks)
-          .insertOnConflictUpdate(dto.toCompanion(feedOrder: firstOrder + index));
+    for (final (index, dto) in artworks.indexed) {
+      await _upsert(dto.toCompanion(feedOrder: firstOrder + index));
     }
   });
 }
+
+Future<T> _guard<T>(Future<T> Function() request) async {
+  try {
+    return await request();
+  } on DioException catch (error) {
+    throw _toFailure(error);
+  } on TypeError {
+    // The answer is not the JSON we expect, e.g. a Wi-Fi login page.
+    throw const ServerFailure();
+  }
+}
 ```
 - Метод ничего не возвращает: результат идёт в базу.
-- `_guard` превращает ошибку dio в наш `AppFailure`.
-- Картины без изображения пропускаем.
+- `_guard` превращает ошибку dio в наш `AppFailure`. Если пришёл неправильный JSON, это тоже `ServerFailure`.
+- `<T>` — generic: `_guard` подходит для любого запроса.
+- `_withImages` убирает картины без изображения.
+- `firstOrder` — номер первой картины страницы, чтобы порядок был как в API.
 - Транзакция: сохраняется всё или ничего.
-- На первой странице сбрасываем старый порядок ленты.
+- На первой странице `_clearFeedOrder` сбрасывает старый порядок. Сами картины остаются в базе.
 - `(index, dto)` — это record из Dart 3.
-- `insertOnConflictUpdate` — это upsert, поэтому нет дублей.
+- `_upsert` добавляет картину или обновляет её, если такой id уже есть. Поэтому нет дублей.
 - После записи `watchFeed()` сам отправит новый список на экран.
 
 ### 2. Notifier: поиск
 
+`lib/ui/search/search_notifier.dart`
+
 ```dart
 void onQueryChanged(String text) {
-  _debounce?.cancel();
-  _requestId++;
-  final query = text.trim();
-  if (query.isEmpty) {
-    state = const SearchIdle();
-    return;
-  }
-  _debounce = Timer(searchDebounce, () => _search(query));
+  if (!_changeQuery(text)) return;
+  _debounce = Timer(searchDebounce, _search);
 }
 
-Future<void> _search(String query) async {
+/// Returns true if there is something new to search for.
+bool _changeQuery(String text) {
+  final query = text.trim();
+  if (query == _query) return false;
+  _query = query;
+  _debounce?.cancel();
+  _requestId++;
+  if (query.isEmpty) state = const SearchIdle();
+  return query.isNotEmpty;
+}
+
+Future<void> _search() async {
   final requestId = ++_requestId;
+  final query = _query;
   final previous = state.results;
   state = SearchLoading(previous: previous);
   try {
@@ -106,8 +127,9 @@ Future<void> _search(String query) async {
   }
 }
 ```
-- Каждая буква отменяет старый таймер. Это и есть debounce.
-- Пустой текст возвращает начальное состояние.
+- `_changeQuery` проверяет, изменился ли текст. Лишний пробел не запускает новый поиск.
+- Каждое изменение отменяет старый таймер. Это и есть debounce.
+- Пустой текст возвращает начальное состояние `SearchIdle`.
 - Поиск начинается через 400 мс после последней буквы.
 - `SearchLoading` хранит старые результаты, поэтому экран не мигает.
 - Репозиторий получаем из провайдера, а не создаём сами.
@@ -116,32 +138,61 @@ Future<void> _search(String query) async {
 
 ### 3. Запрос drift: коллекции со счётчиком
 
-```dart
-Stream<List<Collection>> watchCollections() {
-  final itemCount = _db.collectionItems.artworkId.count();
-  final query = _db.select(_db.collections).join([
-    leftOuterJoin(
-      _db.collectionItems,
-      _db.collectionItems.collectionId.equalsExp(_db.collections.id),
-    ),
-  ])
-    ..addColumns([itemCount])
-    ..groupBy([_db.collections.id])
-    ..orderBy([OrderingTerm.desc(_db.collections.createdAt)]);
+`lib/data/repositories/collection_repository.dart`
 
-  return query.watch().map(
-    (rows) => [
-      for (final row in rows)
-        row.readTable(_db.collections).toModel(count: row.read(itemCount) ?? 0),
-    ],
-  );
+```dart
+Stream<List<Collection>> watchCollections() =>
+    _collectionsWithArtworks().watch().map(_groupByCollection);
+
+JoinedSelectStatement<HasResultSet, dynamic> _collectionsWithArtworks() =>
+    _db.select(_db.collections).join([
+      leftOuterJoin(
+        _db.collectionItems,
+        _db.collectionItems.collectionId.equalsExp(_db.collections.id),
+      ),
+      leftOuterJoin(
+        _db.artworks,
+        _db.artworks.id.equalsExp(_db.collectionItems.artworkId),
+      ),
+    ])..orderBy([
+      OrderingTerm.desc(_db.collections.createdAt),
+      OrderingTerm.desc(_db.collections.id),
+      ..._newestItemFirst,
+    ]);
+
+List<Collection> _groupByCollection(List<TypedResult> rows) {
+  final artworksByCollection = <CollectionRow, List<ArtworkRow>>{};
+  for (final row in rows) {
+    final artworks = artworksByCollection.putIfAbsent(
+      row.readTable(_db.collections),
+      () => [],
+    );
+    final artwork = row.readTableOrNull(_db.artworks);
+    if (artwork != null) artworks.add(artwork);
+  }
+  return [
+    for (final MapEntry(key: collection, value: artworks)
+        in artworksByCollection.entries)
+      Collection(
+        id: collection.id,
+        name: collection.name,
+        description: collection.description,
+        createdAt: collection.createdAt,
+        itemCount: artworks.length,
+        covers: [
+          for (final artwork in artworks.take(_maxCovers)) artwork.toModel(),
+        ],
+      ),
+  ];
 }
 ```
 - Возвращает `Stream`: экран получает каждое изменение.
-- `count()` считает картины в коллекции.
-- `leftOuterJoin` оставляет и пустые коллекции.
-- `groupBy` даёт одну строку на коллекцию.
-- `watch()` повторяет запрос, когда таблицы меняются.
+- Один запрос соединяет три таблицы: коллекции, связи и картины.
+- `leftOuterJoin` оставляет и пустые коллекции. Тогда картина равна `null`, и мы её не добавляем.
+- `watch()` повторяет запрос, когда любая из этих таблиц меняется.
+- SQL возвращает строку на каждую картину. `_groupByCollection` собирает их в коллекции.
+- `itemCount` — длина списка картин. Отдельный `COUNT` не нужен: картины всё равно загружены для обложек.
+- `covers` — только первые несколько картин для карточки.
 - `toModel` превращает строку базы в нашу модель.
 
 ## Кто что рассказывает

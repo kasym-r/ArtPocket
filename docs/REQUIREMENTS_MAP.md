@@ -17,10 +17,10 @@
 | 5* | Доступность: подписи, 48 dp, контраст, крупный текст | `ui/widgets/artwork_image.dart`, `ui/shell/pill_nav_bar.dart`, `ui/theme/app_theme.dart` | `widget/accessibility_test.dart` | B1, B2, B5 | done (`widget/accessibility_test.dart`: 6 экранов × светлая/тёмная × текст 1.0/1.5, 48 dp, подписи, контраст WCAG AA; найдены и исправлены контраст чипов и переполнение панели вкладок) |
 | 6 | Состояние при повороте, реакция на фон и возврат | `ui/shell/app_shell.dart`, `ui/discover/discover_notifier.dart`, `ui/search/search_notifier.dart` | `widget/app_shell_test.dart`; поворот: вручную, шаг 7 демо | A4, B1 | done |
 | 7 | Логика в Notifier, не в UI | `ui/discover/discover_notifier.dart`, `ui/artwork/artwork_notifier.dart`, `ui/search/search_notifier.dart`, `ui/collections/collections_controller.dart`, `ui/settings/settings_notifier.dart` | `unit/discover_notifier_test.dart`, `unit/artwork_notifier_test.dart`, `unit/search_notifier_test.dart`, `unit/collections_controller_test.dart`, `unit/settings_notifier_test.dart` | A4 | done |
-| 8 | Вкладки, маршрут с аргументом (`artwork/:id`), кнопка «Назад» | `di/router.dart`, `ui/shell/app_shell.dart` | `widget/app_shell_test.dart`, `integration_test/app_flow_test.dart` | B1, B3, A5 | planned (B1 и B3 готовы: вкладки, `artwork/:id`, `artwork/:id/view`, `collections/:id`, «Назад»; ждёт интеграционный тест A5) |
+| 8 | Вкладки, маршрут с аргументом (`artwork/:id`), кнопка «Назад» | `di/router.dart`, `ui/shell/app_shell.dart` | `widget/app_shell_test.dart`, `integration_test/app_flow_test.dart` | B1, B3, A5 | done |
 | 9 | Загрузка, ошибка с повтором, пусто, данные | `ui/discover/discover_state.dart`, `ui/search/search_state.dart`, `ui/widgets/state_views.dart`, `ui/widgets/skeletons.dart` | `unit/discover_notifier_test.dart`, `widget/discover_screen_test.dart` | A4, B2-B4 | done |
 | 10 | REST API в стиле Retrofit, типизированный JSON | `data/api/art_api.dart`, `data/api/artwork_dto.dart`, `data/api/dio_factory.dart` | `unit/artwork_dto_test.dart`, `unit/artwork_repository_test.dart` | A1, A2 | done |
-| 11 | Репозитории и внедрение зависимостей | `data/repositories/artwork_repository.dart`, `data/repositories/collection_repository.dart`, `data/repositories/settings_repository.dart`, `di/providers.dart` | `unit/artwork_repository_test.dart`, `integration_test/app_flow_test.dart` | A2 | planned |
+| 11 | Репозитории и внедрение зависимостей | `data/repositories/artwork_repository.dart`, `data/repositories/collection_repository.dart`, `data/repositories/settings_repository.dart`, `di/providers.dart` | `unit/artwork_repository_test.dart`, `integration_test/app_flow_test.dart` | A2 | done |
 | 12 | База с 2+ таблицами, живой запрос, настройка, лента офлайн | `data/db/tables.dart`, `data/db/app_database.dart`, `data/repositories/collection_repository.dart`, `data/repositories/settings_repository.dart` | `unit/app_database_test.dart`, `unit/collection_repository_test.dart`, `unit/settings_repository_test.dart`, `unit/artwork_repository_test.dart` | A1-A3, B2-B4 | done |
 | 13 | WorkManager, уведомление, разрешение Android 13+ | `background/callback_dispatcher.dart`, `background/daily_pick_scheduler.dart`, `background/notification_service.dart`, `ui/settings/notification_permission_sheet.dart` | `unit/daily_pick_task_test.dart`, `unit/settings_notifier_test.dart`; на устройстве: вручную, шаг 9 демо | A3, A4, B4 | done (на устройстве: вручную, шаг 9 демо) |
 
@@ -36,19 +36,19 @@
 | Периодическая задача с условиями и отменой в настройках | `background/daily_pick_scheduler.dart`, `ui/settings/settings_notifier.dart`, `ui/settings/settings_screen.dart` | `unit/settings_notifier_test.dart` | A3, A4, B4 | done |
 | Поиск с debounce, старые результаты остаются | `ui/search/search_notifier.dart`, `ui/search/search_screen.dart` | `unit/search_notifier_test.dart` | A4, B4 | done |
 | Миграция базы v1 → v2 | `data/db/app_database.dart`, `ui/collections/widgets/note_sheet.dart` | `unit/migration_test.dart` | A3, B3 | done |
-| Интеграционный тест через 4 экрана | `integration_test/app_flow_test.dart` | сам тест | A5 | planned |
-| Подписанный APK, имя и иконка | `android/app/build.gradle.kts`, `android/app/src/main/AndroidManifest.xml`, `flutter_launcher_icons.yaml` | `apksigner verify --print-certs` показывает наш сертификат | A1, A5 | planned |
-| Если успеем: список и детали рядом на 600+ dp | `ui/discover/discover_adaptive.dart` | `widget/adaptive_layout_test.dart` | после A5 | planned |
+| Интеграционный тест через 4 экрана | `integration_test/app_flow_test.dart` | сам тест | A5 | done (пройден в `flutter-tester`, на Android ещё не запускали) |
+| Подписанный APK, имя и иконка | `android/app/build.gradle.kts`, `android/app/src/main/AndroidManifest.xml`, `flutter_launcher_icons.yaml` | `apksigner verify --print-certs` показывает наш сертификат | A1, A5 | planned (имя, иконка и настройка подписи готовы, APK ещё не собран) |
+| Если успеем: список и детали рядом на 600+ dp | `ui/discover/discover_adaptive.dart` | `widget/adaptive_layout_test.dart` | после A5 | not done |
 
 ## Качество кода и репозиторий
 
 | Требование | Где | Проверка | Статус |
 |---|---|---|---|
-| 5+ unit-тестов | `test/unit/` | `flutter test test/unit` | planned |
-| 3+ UI-теста | `test/widget/` | `flutter test test/widget` | done |
-| Статический анализ | `analysis_options.yaml` | `flutter analyze`: 0 проблем | planned |
+| 5+ unit-тестов | `test/unit/` | `flutter test test/unit` | done (78) |
+| 3+ UI-теста | `test/widget/` | `flutter test test/widget` | done (63) |
+| Статический анализ | `analysis_options.yaml` | `flutter analyze`: 0 проблем | done |
 | Нет HTTP и SQL в экранах | `lib/ui/` | `grep -rE "package:(dio\|retrofit\|drift\|shared_preferences)" lib/ui` ничего не находит | done |
-| 15+ осмысленных коммитов | История Git | `git log --oneline` | planned |
+| 15+ осмысленных коммитов | История Git | `git log --oneline` | done |
 | Коммиты в течение 2 недель | - | **Не выполнено.** Реальные даты в README | not met |
-| Нет секретов в Git | `android/.gitignore` | `git ls-files \| grep -E "key.properties\|\.jks"` ничего не находит | planned |
-| Полный README | `README.md` | Чистая копия запускается по инструкции | planned |
+| Нет секретов в Git | `android/.gitignore` | `git ls-files \| grep -E "key.properties\|\.jks"` ничего не находит | done |
+| Полный README | `README.md` | Чистая копия запускается по инструкции | planned (нет скриншотов светлой и тёмной темы) |
