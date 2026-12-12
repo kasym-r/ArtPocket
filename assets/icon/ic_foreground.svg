@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="wall">
+      <stop offset="0" stop-color="#1A2026" stop-opacity="1"/>
+      <stop offset="1" stop-color="#1A2026" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2F0EB" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#F2F0EB" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="paperShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.35" stop-color="#101418" stop-opacity="0"/>
+      <stop offset="1" stop-color="#101418" stop-opacity="0.14"/>
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="468.8" r="240" fill="url(#wall)"/>
+  <polygon points="464,336.8 560,336.8 656,598.4 368,598.4" fill="url(#beam)"/>
+  <g>
+    <rect x="452" y="310.4" width="120" height="26.4" rx="13.2" fill="#A7AEB5"/>
+    <rect x="502.4" y="330.8" width="19.2" height="24" fill="#A7AEB5"/>
+  </g>
+  <g>
+    <rect x="398" y="352.4" width="228" height="306" rx="8.4" fill="#A7AEB5"/>
+    <rect x="422" y="376.4" width="180" height="258" rx="2.4" fill="#F2F0EB"/>
+    <rect x="422" y="376.4" width="180" height="258" rx="2.4" fill="url(#paperShade)"/>
+    <circle cx="544.4" cy="430.4" r="34.8" fill="#B9853A"/>
+    <path d="M422,550.4 C462.8,502.4 516.8,496.4 564.8,526.4 C582.8,538.4 594.8,541.4 602,538.4 L602,634.4 L422,634.4 Z" fill="#1A2026"/>
+  </g>
+  <g>
+    <path d="M296,574.4 Q512,622.4 728,574.4 L728,676.4 Q728,712.4 692,712.4 L332,712.4 Q296,712.4 296,676.4 Z" fill="#2E5A56"/>
+    <path d="M296,574.4 Q512,622.4 728,574.4 L728,598.4 Q512,646.4 296,598.4 Z" fill="#F2F0EB" fill-opacity="0.14"/>
+  </g>
+</svg>

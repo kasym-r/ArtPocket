@@ -1,10 +1,15 @@
-# Put this file in the project root, then run:
-#   flutter pub add dev:flutter_launcher_icons
-#   dart run flutter_launcher_icons
+# Generates the Android launcher icons from assets/icon/. After changing an
+# icon, run: dart run flutter_launcher_icons
+# The background is the dark museum surface from lib/ui/theme/app_colors.dart.
 flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/icon/icon.png"
   adaptive_icon_background: "#101418"
   adaptive_icon_foreground: "assets/icon/ic_foreground.png"
+  # The SVGs already keep the motif inside the Android safe zone, so the
+  # generator must not shrink it again (its default inset is 16%).
+  adaptive_icon_foreground_inset: 0
+  # Android 13+ themed icons: one colour, tinted by the wallpaper.
+  adaptive_icon_monochrome: "assets/icon/ic_monochrome.png"
   min_sdk_android: 21
