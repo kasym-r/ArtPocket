@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:artpocket/data/app_failure.dart';
 import 'package:artpocket/data/db/app_database.dart';
 import 'package:artpocket/data/models/artwork.dart';
@@ -9,12 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fakes.dart';
 
-/// Always chooses the first page and the first artwork.
-class _FirstChoice extends Fake implements Random {
-  @override
-  int nextInt(int max) => 0;
-}
-
 void main() {
   late FakeArtApi api;
   late AppDatabase db;
@@ -23,7 +15,7 @@ void main() {
   setUp(() {
     api = FakeArtApi([artworkDto(1), artworkDto(2), artworkDto(3)]);
     db = memoryDatabase();
-    repository = ArtworkRepository(api, db, random: _FirstChoice());
+    repository = ArtworkRepository(api, db, random: FirstChoiceRandom());
   });
   tearDown(() => db.close());
 

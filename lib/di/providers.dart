@@ -1,3 +1,5 @@
+import 'package:artpocket/background/daily_pick_scheduler.dart';
+import 'package:artpocket/background/notification_service.dart';
 import 'package:artpocket/data/api/art_api.dart';
 import 'package:artpocket/data/api/dio_factory.dart';
 import 'package:artpocket/data/db/app_database.dart';
@@ -42,4 +44,12 @@ final collectionRepositoryProvider = Provider<CollectionRepository>(
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(ref.watch(sharedPreferencesProvider)),
+);
+
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => LocalNotificationService(ref.watch(dioProvider)),
+);
+
+final dailyPickSchedulerProvider = Provider<DailyPickScheduler>(
+  (ref) => WorkmanagerDailyPickScheduler(),
 );

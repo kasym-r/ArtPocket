@@ -83,4 +83,19 @@ void main() {
     expect(await repository.watchCollectionIdsFor(1).first, {water, night});
     expect(await repository.watchCollectionIdsFor(2).first, isEmpty);
   });
+
+  test('saves and removes a note', () async {
+    final id = await repository.create(name: 'Water');
+    await repository.addArtwork(id, 1);
+    await repository.addArtwork(id, 2);
+    Future<List<String?>> notes() async => [
+      for (final entry in await repository.watchEntries(id).first) entry.note,
+    ];
+
+    await repository.updateNote(id, 1, 'Room 243');
+    expect(await notes(), [null, 'Room 243']);
+
+    await repository.updateNote(id, 1, null);
+    expect(await notes(), [null, null]);
+  });
 }

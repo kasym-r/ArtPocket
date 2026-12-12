@@ -1,8 +1,13 @@
+import 'dart:math';
+
+import 'package:artpocket/background/notification_service.dart';
 import 'package:artpocket/data/api/art_api.dart';
 import 'package:artpocket/data/api/artwork_dto.dart';
 import 'package:artpocket/data/db/app_database.dart';
+import 'package:artpocket/data/models/artwork.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// A new, empty database in memory for every test.
 AppDatabase memoryDatabase() => AppDatabase(NativeDatabase.memory());
@@ -99,4 +104,25 @@ class FakeArtApi implements ArtApi {
 
   List<ArtworkDto> _page(List<ArtworkDto> items, int page, int limit) =>
       items.skip((page - 1) * limit).take(limit).toList();
+}
+
+/// Remembers the notifications instead of showing them.
+class FakeNotificationService implements NotificationService {
+  final List<Artwork> shown = [];
+  bool permissionGranted = true;
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<bool> requestPermission() async => permissionGranted;
+
+  @override
+  Future<void> showArtwork(Artwork artwork) async => shown.add(artwork);
+}
+
+/// Always chooses the first page and the first artwork.
+class FirstChoiceRandom extends Fake implements Random {
+  @override
+  int nextInt(int max) => 0;
 }
