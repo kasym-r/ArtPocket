@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:artpocket/background/notification_service.dart';
@@ -7,6 +8,7 @@ import 'package:artpocket/data/db/app_database.dart';
 import 'package:artpocket/data/models/artwork.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A new, empty database in memory for every test.
@@ -125,4 +127,23 @@ class FakeNotificationService implements NotificationService {
 class FirstChoiceRandom extends Fake implements Random {
   @override
   int nextInt(int max) => 0;
+}
+
+/// Replaces the image cache in widget tests. Images never finish loading,
+/// so the `lqip` preview stays on screen and nothing goes to the network.
+class FakeImageCacheManager extends Fake implements BaseCacheManager {
+  /// The headers of every requested image, by address.
+  final Map<String, Map<String, String>?> requests = {};
+
+  @override
+  Stream<FileResponse> getFileStream(
+    String url, {
+    String? key,
+    Map<String, String>? headers,
+    bool withProgress = false,
+  }) {
+    requests[url] = headers;
+    // Never emits and never closes: the image stays "loading".
+    return StreamController<FileResponse>().stream;
+  }
 }

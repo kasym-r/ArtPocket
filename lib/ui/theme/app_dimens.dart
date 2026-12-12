@@ -30,6 +30,23 @@ abstract final class AppSizes {
 
   /// Space the floating pill bar leaves above the bottom edge.
   static const double navBarBottomMargin = 20;
+
+  /// Empty space at the end of scrolling pages, so the floating pill bar
+  /// never covers the last items.
+  static const double scrollBottomPadding = 128;
+
+  /// Square thumbnail in an artwork row.
+  static const double rowThumbnail = 72;
+
+  /// Round icon badge above an error or empty message.
+  static const double stateBadge = 48;
+  static const double stateIcon = 22;
+
+  /// Small icon inside a status pill.
+  static const double pillIcon = 14;
+
+  /// Error and empty messages stay narrow, like in the design.
+  static const double messageMaxWidth = 320;
 }
 
 /// The translucent "glass" chrome that floats over artworks.

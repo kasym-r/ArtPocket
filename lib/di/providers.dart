@@ -7,6 +7,7 @@ import 'package:artpocket/data/repositories/artwork_repository.dart';
 import 'package:artpocket/data/repositories/collection_repository.dart';
 import 'package:artpocket/data/repositories/settings_repository.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -52,4 +53,10 @@ final notificationServiceProvider = Provider<NotificationService>(
 
 final dailyPickSchedulerProvider = Provider<DailyPickScheduler>(
   (ref) => WorkmanagerDailyPickScheduler(),
+);
+
+/// Downloads images and keeps them on the disk, so the feed has pictures
+/// offline. Tests replace it, so they never go to the network.
+final imageCacheManagerProvider = Provider<BaseCacheManager>(
+  (ref) => DefaultCacheManager(),
 );
