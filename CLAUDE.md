@@ -14,6 +14,7 @@ The visual design is in `design/DESIGN.md`, `design/reference/*.html` and `desig
 
 ## Stack (fixed, don't change)
 - State + DI: flutter_riverpod 2.x (`Notifier`, `AsyncNotifier`, `StreamProvider`). Not Riverpod 3, no code generation for Riverpod.
+- Material widgets: import `package:material_ui/material_ui.dart`, never `package:flutter/material.dart` (deprecated in our Flutter version; go_router uses the new package).
 - Navigation: go_router with `StatefulShellRoute.indexedStack` (tabs: Discover, Search, Collections, Settings).
 - Network: dio + retrofit + json_serializable.
 - Database: drift (+ drift_flutter). Schema changes = bump `schemaVersion`, add an `onUpgrade` step, add a test.

@@ -275,7 +275,7 @@ git push
 
 ```
 Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md, design/screens/Discover.png and design/reference/discover*.html. Do step B2 only, using the file paths from the map.
-1. Shared widgets: cached artwork image with lqip placeholder and error image, artwork card and row, skeletons, ErrorView with "Try again", EmptyView, OfflinePill, friendly text for each AppFailure. Semantics labels everywhere.
+1. Shared widgets: cached artwork image with lqip placeholder and error image (pass artApiHeaders from lib/data/api/api_headers.dart as httpHeaders, otherwise the image server answers 403), artwork card and row, skeletons, ErrorView with "Try again", EmptyView, OfflinePill, friendly text for each AppFailure. Semantics labels everywhere.
 2. DiscoverScreen with an exhaustive switch over the state: carousel of recent daily picks, topic chips that open Search, lazy masonry grid, pull to refresh, load more, offline message.
 Widget tests: "Try again" loads data; offline with cached items still shows the feed.
 Do not commit. I will commit myself.
