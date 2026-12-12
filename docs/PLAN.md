@@ -26,9 +26,62 @@
 1. Перейти на свою ветку: `git switch data` или `git switch ui`.
 2. Запустить `claude`, включить plan mode (**Shift+Tab**), вставить промпт, прочитать план, одобрить.
 3. Проверить результат по пункту «Проверка».
-4. Прочитать код и ответить вслух на вопрос преподавателя. Потом `/clear`.
+4. Проверить коммиты и сделать `git push` (см. «Git» ниже).
+5. Прочитать код и ответить вслух на вопрос преподавателя. Потом `/clear`.
 
-Каждый коммитит со своего аккаунта. PR вливаем через **Create a merge commit**, без squash.
+Каждый коммитит со своего аккаунта.
+
+## Git: ветки и коммиты
+
+**Новая ветка для каждого коммита не нужна.** Ветка — это большая часть работы, коммит — маленький готовый кусок внутри неё. У нас всего 3 рабочие ветки:
+
+| Ветка | Кто | Шаги | Создать | Куда вливаем |
+|---|---|---|---|---|
+| `data` | A | A1-A4 | из `main`, перед A1 | PR 1 → `main` |
+| `ui` | B | B1-B5 | из `main`, после PR 1 | PR 2 → `main` |
+| `release` | A и B | A5 | из `main`, после PR 2 | PR 3 → `main` |
+
+**После каждого промпта:**
+1. Claude сам делает коммиты с названиями из промпта. Если не сделал, написать ему: `Commit this step with the commit messages from the prompt`.
+2. Проверить: `git status` (всё закоммичено) и `git log --oneline -3` (названия верные).
+3. Отправить на GitHub: `git push`.
+
+**Все коммиты по порядку:**
+
+| Шаг | Ветка | Название коммита |
+|---|---|---|
+| До A1 | `main` | `docs: add plan, requirements map and demo script` |
+| A1 | `data` | `feat(api): add typed art institute client` |
+|  |  | `feat(db): add drift schema v1 and models` |
+| A2 | `data` | `feat(data): add offline-first artwork repository` |
+|  |  | `feat(data): add collections, settings and di graph` |
+| A3 | `data` | `feat(db): add notes with tested v2 migration` |
+|  |  | `feat(background): add daily artwork task` |
+| A4 | `data` | `feat(state): add discover, artwork and search notifiers` |
+|  |  | `feat(state): add collections and settings notifiers` |
+| B1 | `ui` | `feat(theme): add light, dark and artwork themes` |
+|  |  | `feat(nav): add tabs, routes and lifecycle handling` |
+| B2 | `ui` | `feat(ui): add artwork cards and state views` |
+|  |  | `feat(discover): add offline-ready feed` |
+| B3 | `ui` | `feat(artwork): add tinted detail page` |
+|  |  | `feat(collections): add collections, form and notes` |
+| B4 | `ui` | `feat(search): add live search screen` |
+|  |  | `feat(settings): add theme, daily task and permission` |
+| B5 | `ui` | `feat(ui): add hero, tint and save animations` |
+|  |  | `test(ui): cover accessibility` |
+| A5 | `release` | `test: add integration test` |
+|  |  | `build: add release signing and icon` |
+|  |  | `docs: complete readme and demo` |
+
+Название: `тип(часть): что сделали`. Типы: `feat` — новая функция, `test` — тесты, `docs` — документы, `build` — сборка, `fix` — исправление ошибки.
+
+**Как сделать PR:** отправить ветку (`git push`), на GitHub нажать **Compare & pull request**, выбрать `main`. Второй студент проверяет и нажимает **Create a merge commit**.
+
+**Нашли ошибку:**
+- PR ещё не влит: обычный коммит в той же ветке, например `fix(search): keep results after error`.
+- PR уже влит: маленькая ветка из `main`, например `git switch -c fix/search-error`, потом PR.
+
+**Нельзя:** писать код прямо в `main`, делать `git push --force`, менять даты коммитов.
 
 **Перед A1** (A, вручную):
 ```bash
@@ -58,6 +111,8 @@ Commits: "feat(api): add typed art institute client", "feat(db): add drift schem
 
 **Проверка:** `flutter test` проходит.
 
+**Git:** ветка `data`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+
 **Что объяснить:**
 - Retrofit генерирует HTTP-код по интерфейсу, а dio выполняет запросы.
 - DTO повторяет JSON. Модель `Artwork` используется в приложении.
@@ -82,6 +137,8 @@ Commits: "feat(data): add offline-first artwork repository", "feat(data): add co
 
 **Проверка:** `flutter test` проходит.
 
+**Git:** ветка `data`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+
 **Что объяснить:**
 - База данных — единственный источник правды. API пишет в неё, экран читает из неё.
 - Upsert: вставить запись или обновить, если такой id уже есть.
@@ -103,6 +160,8 @@ Commits: "feat(db): add notes with tested v2 migration", "feat(background): add 
 ```
 
 **Проверка:** `flutter test` проходит. Уведомление проверим в шаге B4.
+
+**Git:** ветка `data`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
 
 **Что объяснить:**
 - `schemaVersion` — версия структуры базы. `onUpgrade` обновляет старую базу.
@@ -126,6 +185,8 @@ Commits: "feat(state): add discover, artwork and search notifiers", "feat(state)
 ```
 
 **Проверка:** `flutter test` и `flutter analyze` без ошибок. Открыть **PR 1**.
+
+**Git:** ветка `data`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
 
 **Что объяснить:**
 - Notifier хранит состояние экрана и логику. Виджет только рисует.
@@ -160,6 +221,8 @@ Commits: "feat(theme): add light, dark and artwork themes", "feat(nav): add tabs
 
 **Проверка:** вкладки работают, тема меняется вместе с темой телефона, после поворота открыта та же вкладка.
 
+**Git:** ветка `ui`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+
 **Что объяснить:**
 - Все цвета берутся из темы, на экранах нет цветов в коде.
 - `ColorScheme.fromSeed` строит палитру из одного цвета картины.
@@ -180,6 +243,8 @@ Commits: "feat(ui): add artwork cards and state views", "feat(discover): add off
 ```
 
 **Проверка:** открыть ленту, включить авиарежим, перезапустить: лента на месте.
+
+**Git:** ветка `ui`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
 
 **Что объяснить:**
 - Сетка ленивая: создаются только карточки рядом с экраном.
@@ -203,6 +268,8 @@ Commits: "feat(artwork): add tinted detail page", "feat(collections): add collec
 
 **Проверка:** сохранить картину: закладка и счётчик меняются сразу, без обновления.
 
+**Git:** ветка `ui`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+
 **Что объяснить:**
 - Экран получает id из маршрута и загружает картину через Notifier.
 - Цвет страницы приходит из API и становится темой.
@@ -223,6 +290,8 @@ Commits: "feat(search): add live search screen", "feat(settings): add theme, dai
 ```
 
 **Проверка:** «Run now» показывает уведомление с картиной. Тёмная тема сохраняется после перезапуска.
+
+**Git:** ветка `ui`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
 
 **Что объяснить:**
 - Поле передаёт текст в Notifier, а debounce находится там.
@@ -245,6 +314,8 @@ Commits: "feat(ui): add hero, tint and save animations", "test(ui): cover access
 
 **Проверка:** `flutter test` и `flutter analyze` без ошибок. Открыть **PR 2**.
 
+**Git:** ветка `ui`, коммитов: 2 (названия в конце промпта). Проверить `git log --oneline -2`, потом `git push`.
+
 **Что объяснить:**
 - `Hero` плавно переносит картину с карточки на страницу.
 - `AnimatedTheme` анимируется сам, а `AnimationController` запускаем мы.
@@ -263,7 +334,7 @@ A проверяет все экраны: светлая и тёмная тем�
 # Финал: A5 (A запускает, B рядом)
 
 ```bash
-git switch main && git pull && git switch -c release
+git switch main && git pull && git switch -c release && git push -u origin release
 ```
 ```
 Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md and docs/DEMO.md. Do step A5 only.
@@ -275,7 +346,9 @@ Read CLAUDE.md, docs/PLAN.md, docs/REQUIREMENTS_MAP.md and docs/DEMO.md. Do step
 Commits: "test: add integration test", "build: add release signing and icon", "docs: complete readme and demo".
 ```
 
-**Проверка:** `flutter test integration_test` проходит на эмуляторе. Release APK установлен, в нём работают лента и уведомление. PR влит в `main`.
+**Проверка:** `flutter test integration_test` проходит на эмуляторе. Release APK установлен, в нём работают лента и уведомление. Открыть **PR 3**, B проверяет и вливает.
+
+**Git:** ветка `release`, коммитов: 3 (названия в конце промпта). Проверить `git log --oneline -3`, потом `git push`.
 
 **Что объяснить:**
 - Unit-тест проверяет класс, widget-тест — экран, интеграционный — всё приложение.
