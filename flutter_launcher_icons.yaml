@@ -1,0 +1,10 @@
+# Put this file in the project root, then run:
+#   flutter pub add dev:flutter_launcher_icons
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#101418"
+  adaptive_icon_foreground: "assets/icon/ic_foreground.png"
+  min_sdk_android: 21
