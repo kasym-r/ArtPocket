@@ -52,7 +52,9 @@ class ArtworkRow extends StatelessWidget {
                           child: ArtworkImage(artwork: artwork),
                         ),
                       ),
-                      Expanded(child: ArtworkCaption(artwork: artwork)),
+                      Expanded(
+                        child: ArtworkCaption(artwork: artwork, showDate: true),
+                      ),
                     ],
                   ),
                 ),

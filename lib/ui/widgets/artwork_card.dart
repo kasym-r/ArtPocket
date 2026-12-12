@@ -46,9 +46,16 @@ class ArtworkCard extends StatelessWidget {
 
 /// Artist in sans serif, title in italic serif, as in the design.
 class ArtworkCaption extends StatelessWidget {
-  const ArtworkCaption({required this.artwork, super.key});
+  const ArtworkCaption({
+    required this.artwork,
+    this.showDate = false,
+    super.key,
+  });
 
   final Artwork artwork;
+
+  /// Adds ", 1906" after the title, not in italic.
+  final bool showDate;
 
   @override
   Widget build(BuildContext context) {
@@ -66,11 +73,21 @@ class ArtworkCaption extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-        Text(
-          artwork.title,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontStyle: FontStyle.italic,
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: artwork.title,
+                style: const TextStyle(fontStyle: FontStyle.italic),
+              ),
+              if (showDate && artwork.dateDisplay.isNotEmpty)
+                TextSpan(
+                  text: ', ${artwork.dateDisplay}',
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                ),
+            ],
           ),
+          style: theme.textTheme.titleLarge,
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
         ),

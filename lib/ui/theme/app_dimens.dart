@@ -20,6 +20,9 @@ abstract final class AppRadius {
 
   /// The featured artwork of the day card.
   static const double xl = 24;
+
+  /// Fully round ends: pills, chips, the search field.
+  static const double full = 9999;
 }
 
 /// Fixed sizes of interactive elements.
