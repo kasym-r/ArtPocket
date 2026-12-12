@@ -50,5 +50,10 @@
 | Нет HTTP и SQL в экранах | `lib/ui/` | `grep -rE "package:(dio\|retrofit\|drift\|shared_preferences)" lib/ui` ничего не находит | done |
 | 15+ осмысленных коммитов | История Git | `git log --oneline` | done |
 | Коммиты в течение 2 недель | - | **Не выполнено.** Реальные даты в README | not met |
+<<<<<<< Updated upstream
 | Нет секретов в Git | `android/.gitignore` | `git ls-files \| grep -E "key.properties\|\.jks"` ничего не находит | done |
 | Полный README | `README.md` | Чистая копия запускается по инструкции | planned (нет скриншотов светлой и тёмной темы) |
+=======
+| Нет секретов в Git | `android/.gitignore` | `git ls-files \| grep -E "key.properties\|\.jks"` ничего не находит | done |
+| Полный README | `README.md` | Чистая копия запускается по инструкции | planned (скриншоты обеих тем есть, запуск чистой копии ещё не проверен) |
+>>>>>>> Stashed changes
