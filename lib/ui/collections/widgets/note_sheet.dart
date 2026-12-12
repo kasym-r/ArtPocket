@@ -1,7 +1,7 @@
 import 'package:artpocket/data/models/collection.dart';
 import 'package:artpocket/ui/collections/collections_controller.dart';
-import 'package:artpocket/ui/collections/widgets/sheet_frame.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
+import 'package:artpocket/ui/widgets/sheet_frame.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 

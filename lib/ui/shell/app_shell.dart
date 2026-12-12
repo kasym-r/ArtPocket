@@ -1,5 +1,6 @@
 import 'package:artpocket/ui/discover/discover_notifier.dart';
 import 'package:artpocket/ui/search/search_notifier.dart';
+import 'package:artpocket/ui/settings/notification_permission_sheet.dart';
 import 'package:artpocket/ui/shell/pill_nav_bar.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +11,8 @@ import 'package:material_ui/material_ui.dart';
 const _discoverIndex = 0;
 
 /// The frame around the four tabs: the floating pill bar, the back button
-/// rule and the reaction to the app going to the background and back.
+/// rule, the reaction to the app going to the background and back, and the
+/// notification permission sheet on the first launch.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.navigationShell, super.key});
 
@@ -28,6 +30,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onPause: _onPause, onResume: _onResume);
+    // A sheet can open only after the first frame is on the screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) offerNotificationPermissionOnce(context, ref);
+    });
   }
 
   @override

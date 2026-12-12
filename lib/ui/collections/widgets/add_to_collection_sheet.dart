@@ -4,8 +4,8 @@ import 'package:artpocket/ui/collections/collections_controller.dart';
 import 'package:artpocket/ui/collections/collections_providers.dart';
 import 'package:artpocket/ui/collections/widgets/collection_form_sheet.dart';
 import 'package:artpocket/ui/collections/widgets/cover_deck.dart';
-import 'package:artpocket/ui/collections/widgets/sheet_frame.dart';
 import 'package:artpocket/ui/widgets/failure_text.dart';
+import 'package:artpocket/ui/widgets/sheet_frame.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 

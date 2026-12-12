@@ -30,7 +30,11 @@ void main() {
     WidgetTester tester, {
     Map<String, Object> prefs = const {},
   }) async {
-    SharedPreferences.setMockInitialValues(prefs);
+    // Already asked: the permission sheet has its own test.
+    SharedPreferences.setMockInitialValues({
+      'permission_asked': true,
+      ...prefs,
+    });
     final preferences = await SharedPreferences.getInstance();
     search = RecordingSearchNotifier();
     discover = RecordingDiscoverNotifier();
