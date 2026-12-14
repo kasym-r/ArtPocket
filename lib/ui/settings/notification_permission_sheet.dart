@@ -27,7 +27,8 @@ class NotificationPermissionSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final settings = ref.read(settingsProvider.notifier);
     return SafeArea(
-      child: Padding(
+      // Scrolls when the screen is low, e.g. in landscape.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageMargin,
           0,

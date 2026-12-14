@@ -8,48 +8,47 @@ import 'package:artpocket/ui/widgets/glass_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A very tall painting may take at most this part of the screen height.
-const _maxImageHeightFraction = 0.7;
-
 /// Height of the fade from the image into the page.
 const _fadeHeight = 80.0;
 
-/// The image edge to edge, fading into the page, with glass Back and Save
-/// buttons on top. A tap on the image opens the zoom viewer.
+/// The image edge to edge with glass Back and Save buttons on top. Fills the
+/// space it gets. A tap on the image opens the zoom viewer.
 class ArtworkHeader extends StatelessWidget {
-  const ArtworkHeader({required this.artwork, this.heroTag, super.key});
+  const ArtworkHeader({
+    required this.artwork,
+    this.heroTag,
+    this.fadesIntoPage = true,
+    super.key,
+  });
 
   final Artwork artwork;
   final String? heroTag;
 
+  /// Fades the bottom edge when the text continues below the image.
+  final bool fadesIntoPage;
+
   @override
   Widget build(BuildContext context) {
-    final screen = MediaQuery.sizeOf(context);
-    final height = (screen.width / artwork.displayRatio).clamp(
-      0.0,
-      screen.height * _maxImageHeightFraction,
-    );
     final surface = Theme.of(context).colorScheme.surface;
-    return SizedBox(
-      height: height,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Semantics(
-            button: true,
-            label: 'View ${artwork.title} full screen',
-            excludeSemantics: true,
-            child: GestureDetector(
-              onTap: () => context.push(AppRoutes.artworkViewer(artwork.id)),
-              child: ArtworkHero(
-                tag: heroTag,
-                child: ArtworkImage(
-                  artwork: artwork,
-                  width: ArtworkImageWidth.large,
-                ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Semantics(
+          button: true,
+          label: 'View ${artwork.title} full screen',
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: () => context.push(AppRoutes.artworkViewer(artwork.id)),
+            child: ArtworkHero(
+              tag: heroTag,
+              child: ArtworkImage(
+                artwork: artwork,
+                width: ArtworkImageWidth.large,
               ),
             ),
           ),
+        ),
+        if (fadesIntoPage)
           Align(
             alignment: Alignment.bottomCenter,
             child: IgnorePointer(
@@ -65,25 +64,24 @@ class ArtworkHeader extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  GlassIconButton(
-                    icon: Icons.arrow_back,
-                    tooltip: 'Back',
-                    onPressed: () => _goBack(context),
-                  ),
-                  ArtworkSaveButton(artwork: artwork),
-                ],
-              ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                GlassIconButton(
+                  icon: Icons.arrow_back,
+                  tooltip: 'Back',
+                  onPressed: () => _goBack(context),
+                ),
+                ArtworkSaveButton(artwork: artwork),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

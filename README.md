@@ -111,7 +111,7 @@ flutter build apk --release
 | Тесты | Что проверяют | Команда |
 |---|---|---|
 | Unit: 82 | Репозитории, notifiers, миграцию базы | `flutter test test/unit` |
-| Widget: 63 | Экраны, темы, доступность | `flutter test test/widget` |
+| Widget: 91 | Экраны, темы, доступность | `flutter test test/widget` |
 | Интеграционный: 1 | Путь через 4 экрана | `flutter test integration_test` |
 
 Тесты не обращаются к настоящему API. `flutter analyze` показывает 0 проблем.

@@ -14,8 +14,8 @@
 | 2 | Ленивый список с реальными данными, кэш картинок | `ui/discover/widgets/artwork_grid.dart`, `ui/search/widgets/search_results.dart`, `ui/widgets/artwork_image.dart` | `widget/discover_screen_test.dart`, `widget/shared_widgets_test.dart` | B2-B4 | done |
 | 3 | Material 3, свои цвета, светлая и тёмная тема | `ui/theme/app_colors.dart`, `ui/theme/app_theme.dart` | `unit/app_theme_test.dart` | B1, B3, B4 | done |
 | 4* | Анимация | `ui/widgets/artwork_hero.dart`, `ui/widgets/save_button.dart`, `ui/artwork/artwork_screen.dart` | `widget/save_button_test.dart`; Hero: вручную, шаг 3 демо | B3, B5 | done (Hero с уникальным тегом, `AnimatedTheme`, закладка на `AnimationController`, всё учитывает `disableAnimations`; тесты `widget/save_button_test.dart` и `widget/artwork_hero_test.dart`; Hero глазами: шаг 3 демо) |
-| 5* | Доступность: подписи, 48 dp, контраст, крупный текст | `ui/widgets/artwork_image.dart`, `ui/shell/pill_nav_bar.dart`, `ui/theme/app_theme.dart` | `widget/accessibility_test.dart` | B1, B2, B5 | done (`widget/accessibility_test.dart`: 6 экранов × светлая/тёмная × текст 1.0/1.5, 48 dp, подписи, контраст WCAG AA; найдены и исправлены контраст чипов и переполнение панели вкладок) |
-| 6 | Состояние при повороте, реакция на фон и возврат | `ui/shell/app_shell.dart`, `ui/discover/discover_notifier.dart`, `ui/search/search_notifier.dart` | `widget/app_shell_test.dart`; поворот: вручную, шаг 7 демо | A4, B1 | done |
+| 5* | Доступность: подписи, 48 dp, контраст, крупный текст | `ui/widgets/artwork_image.dart`, `ui/shell/pill_nav_bar.dart`, `ui/theme/app_theme.dart` | `widget/accessibility_test.dart` | B1, B2, B5 | done (`widget/accessibility_test.dart`: 6 экранов × портрет/ландшафт × светлая/тёмная × текст 1.0/1.5, 48 dp, подписи, контраст WCAG AA; найдены и исправлены контраст чипов и переполнение панели вкладок) |
+| 6 | Состояние при повороте, реакция на фон и возврат | `ui/shell/app_shell.dart`, `ui/discover/discover_notifier.dart`, `ui/search/search_notifier.dart`, `ui/theme/app_layout.dart` | `widget/app_shell_test.dart`, `widget/landscape_test.dart`; поворот: вручную, шаг 7 демо | A4, B1 | done |
 | 7 | Логика в Notifier, не в UI | `ui/discover/discover_notifier.dart`, `ui/artwork/artwork_notifier.dart`, `ui/search/search_notifier.dart`, `ui/collections/collections_controller.dart`, `ui/settings/settings_notifier.dart` | `unit/discover_notifier_test.dart`, `unit/artwork_notifier_test.dart`, `unit/search_notifier_test.dart`, `unit/collections_controller_test.dart`, `unit/settings_notifier_test.dart` | A4 | done |
 | 8 | Вкладки, маршрут с аргументом (`artwork/:id`), кнопка «Назад» | `di/router.dart`, `ui/shell/app_shell.dart` | `widget/app_shell_test.dart`, `integration_test/app_flow_test.dart` | B1, B3, A5 | done |
 | 9 | Загрузка, ошибка с повтором, пусто, данные | `ui/discover/discover_state.dart`, `ui/search/search_state.dart`, `ui/widgets/state_views.dart`, `ui/widgets/skeletons.dart` | `unit/discover_notifier_test.dart`, `widget/discover_screen_test.dart` | A4, B2-B4 | done |
@@ -45,7 +45,7 @@
 | Требование | Где | Проверка | Статус |
 |---|---|---|---|
 | 5+ unit-тестов | `test/unit/` | `flutter test test/unit` | done (82) |
-| 3+ UI-теста | `test/widget/` | `flutter test test/widget` | done (63) |
+| 3+ UI-теста | `test/widget/` | `flutter test test/widget` | done (91) |
 | Статический анализ | `analysis_options.yaml` | `flutter analyze`: 0 проблем | done |
 | Нет HTTP и SQL в экранах | `lib/ui/` | `grep -rE "package:(dio\|retrofit\|drift\|shared_preferences)" lib/ui` ничего не находит | done |
 | 15+ осмысленных коммитов | История Git | `git log --oneline` | done |

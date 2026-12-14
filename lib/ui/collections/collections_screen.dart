@@ -3,10 +3,12 @@ import 'package:artpocket/ui/collections/collections_providers.dart';
 import 'package:artpocket/ui/collections/widgets/collection_card.dart';
 import 'package:artpocket/ui/collections/widgets/collection_form_sheet.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
+import 'package:artpocket/ui/theme/app_layout.dart';
 import 'package:artpocket/ui/widgets/failure_text.dart';
 import 'package:artpocket/ui/widgets/skeletons.dart';
 import 'package:artpocket/ui/widgets/state_views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Size of a placeholder deck while the collections load.
@@ -24,13 +26,13 @@ class CollectionsScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const _Header(),
-            Expanded(
-              child: switch (collections) {
-                AsyncData(:final value) when value.isEmpty => EmptyView(
+        child: CustomScrollView(
+          slivers: [
+            const SliverToBoxAdapter(child: _Header()),
+            switch (collections) {
+              AsyncData(:final value) when value.isEmpty => SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyView(
                   message:
                       'Start your first collection. Save artworks as you '
                       'browse to curate your own rooms.',
@@ -38,13 +40,19 @@ class CollectionsScreen extends ConsumerWidget {
                   actionLabel: 'New collection',
                   onAction: () => showCollectionFormSheet(context),
                 ),
-                AsyncData(:final value) => _CollectionList(collections: value),
-                AsyncError(:final error) => ErrorView(
+              ),
+              AsyncData(:final value) => _CollectionGrid(collections: value),
+              AsyncError(:final error) => SliverFillRemaining(
+                hasScrollBody: false,
+                child: ErrorView(
                   failure: toFailure(error),
                   onRetry: () => ref.invalidate(collectionsProvider),
                 ),
-                _ => const _CollectionsSkeleton(),
-              },
+              ),
+              _ => const SliverToBoxAdapter(child: _CollectionsSkeleton()),
+            },
+            const SliverToBoxAdapter(
+              child: SizedBox(height: AppSizes.scrollBottomPadding),
             ),
           ],
         ),
@@ -88,40 +96,40 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// A lazy list of collection cards, ending with a "New collection" button.
-class _CollectionList extends StatelessWidget {
-  const _CollectionList({required this.collections});
+/// A lazy grid of collection cards, ending with a "New collection" button.
+/// One column in portrait, more on wide screens.
+class _CollectionGrid extends StatelessWidget {
+  const _CollectionGrid({required this.collections});
 
   final List<Collection> collections;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.pageMargin,
-        0,
-        AppSpacing.pageMargin,
-        AppSizes.scrollBottomPadding,
-      ),
-      // One more item for the button at the end.
-      itemCount: collections.length + 1,
-      itemBuilder: (context, index) {
-        if (index == collections.length) {
-          return Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.lg),
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.add),
-              label: const Text('New collection'),
-              onPressed: () => showCollectionFormSheet(context),
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverMasonryGrid.count(
+            crossAxisCount: AppLayout.collectionColumns(context),
+            crossAxisSpacing: AppSpacing.md,
+            childCount: collections.length,
+            itemBuilder: (context, index) => CollectionCard(
+              key: ValueKey(collections[index].id),
+              collection: collections[index],
             ),
-          );
-        }
-        final collection = collections[index];
-        return CollectionCard(
-          key: ValueKey(collection.id),
-          collection: collection,
-        );
-      },
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.lg),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.add),
+                label: const Text('New collection'),
+                onPressed: () => showCollectionFormSheet(context),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

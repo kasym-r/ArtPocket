@@ -2,6 +2,7 @@ import 'package:artpocket/data/models/collection.dart';
 import 'package:artpocket/ui/collections/collections_providers.dart';
 import 'package:artpocket/ui/collections/widgets/note_sheet.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
+import 'package:artpocket/ui/theme/app_layout.dart';
 import 'package:artpocket/ui/widgets/artwork_card.dart';
 import 'package:artpocket/ui/widgets/artwork_hero.dart';
 import 'package:artpocket/ui/widgets/failure_text.dart';
@@ -9,8 +10,6 @@ import 'package:artpocket/ui/widgets/state_views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
-
-const _columns = 2;
 
 /// The artworks of a collection in a lazy masonry grid, each with its note.
 class CollectionEntries extends ConsumerWidget {
@@ -30,7 +29,7 @@ class CollectionEntries extends ConsumerWidget {
       AsyncData(:final value) => SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin),
         sliver: SliverMasonryGrid.count(
-          crossAxisCount: _columns,
+          crossAxisCount: AppLayout.artworkColumns(context),
           mainAxisSpacing: AppSpacing.xl,
           crossAxisSpacing: AppSpacing.md,
           childCount: value.length,

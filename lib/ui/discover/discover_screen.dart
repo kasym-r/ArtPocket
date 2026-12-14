@@ -19,34 +19,41 @@ class DiscoverScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DiscoverHeader(
-              refreshFailure: switch (state) {
-                DiscoverData(:final refreshFailure) => refreshFailure,
-                _ => null,
-              },
+        // Exhaustive: a new state does not compile until it is drawn.
+        child: switch (state) {
+          DiscoverLoading() => const _WithHeader(child: DiscoverSkeleton()),
+          DiscoverError(:final failure) => _WithHeader(
+            child: ErrorView(failure: failure, onRetry: notifier.retry),
+          ),
+          DiscoverEmpty() => _WithHeader(
+            child: EmptyView(
+              message: 'No artworks yet. Pull the latest from the museum.',
+              actionLabel: 'Refresh',
+              onAction: notifier.refresh,
             ),
-            Expanded(
-              // Exhaustive: a new state does not compile until it is drawn.
-              child: switch (state) {
-                DiscoverLoading() => const DiscoverSkeleton(),
-                DiscoverError(:final failure) => ErrorView(
-                  failure: failure,
-                  onRetry: notifier.retry,
-                ),
-                DiscoverEmpty() => EmptyView(
-                  message: 'No artworks yet. Pull the latest from the museum.',
-                  actionLabel: 'Refresh',
-                  onAction: notifier.refresh,
-                ),
-                DiscoverData() => DiscoverFeed(state: state),
-              },
-            ),
-          ],
-        ),
+          ),
+          // The feed has the header inside, so it scrolls away.
+          DiscoverData() => DiscoverFeed(state: state),
+        },
       ),
+    );
+  }
+}
+
+/// The header above a state that does not scroll.
+class _WithHeader extends StatelessWidget {
+  const _WithHeader({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const DiscoverHeader(),
+        Expanded(child: child),
+      ],
     );
   }
 }

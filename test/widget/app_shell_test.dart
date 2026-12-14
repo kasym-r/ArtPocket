@@ -139,16 +139,23 @@ void main() {
     expect(location(), AppRoutes.discover);
   });
 
-  testShell('the open tab survives a rotation', (tester) async {
+  testShell('the open tab and its text survive a rotation', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    addTearDown(tester.view.resetPhysicalSize);
     await pumpApp(tester);
     await tester.tap(tab('Search'));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Monet');
+    expect(tester.getCenter(tab('Search')).dy, greaterThan(700));
 
+    // The bar moves from the bottom to the left side.
     tester.view.physicalSize = const Size(2400, 1080);
-    addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpAndSettle();
 
     expect(location(), AppRoutes.search);
+    expect(find.widgetWithText(TextField, 'Monet'), findsOneWidget);
+    expect(tester.getCenter(tab('Search')).dx, lessThan(100));
+    await tester.pump(searchDebounce);
   });
 
   testShell('pause stops the search, resume refreshes stale data', (

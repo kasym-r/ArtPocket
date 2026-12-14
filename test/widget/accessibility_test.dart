@@ -20,6 +20,13 @@ typedef _Screen = ({
 /// The collection that [_seedCollection] creates.
 const _collectionId = 1;
 
+/// A phone of 360 x 780 dp, held both ways.
+const _pixelRatio = 3.0;
+const _phoneSizes = {
+  'portrait': Size(1080, 2340),
+  'landscape': Size(2340, 1080),
+};
+
 final List<_Screen> _screens = [
   (name: 'Discover', open: (tester, app) async {}),
   (
@@ -51,11 +58,15 @@ void _go(ProviderContainer app, String location) =>
 void main() {
   late AppDatabase db;
 
-  /// Starts the whole app in [theme] on a phone-sized screen, with the
+  /// Starts the whole app in [theme] on a screen of [size], with the
   /// feed loaded and one collection that holds one artwork.
-  Future<ProviderContainer> launch(WidgetTester tester, ThemeMode theme) async {
-    tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 3;
+  Future<ProviderContainer> launch(
+    WidgetTester tester,
+    ThemeMode theme,
+    Size size,
+  ) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = _pixelRatio;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({
       'theme_mode': theme.name,
@@ -91,28 +102,40 @@ void main() {
 
   for (final theme in [ThemeMode.light, ThemeMode.dark]) {
     for (final textScale in [1.0, 1.5]) {
-      for (final screen in _screens) {
-        testWidgets('${screen.name}, ${theme.name} theme, text x$textScale', (
-          tester,
-        ) async {
-          tester.platformDispatcher.textScaleFactorTestValue = textScale;
-          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-          final app = await launch(tester, theme);
+      for (final MapEntry(key: orientation, value: size)
+          in _phoneSizes.entries) {
+        for (final screen in _screens) {
+          testWidgets(
+            '${screen.name}, $orientation, ${theme.name} theme, text x$textScale',
+            (tester) async {
+              tester.platformDispatcher.textScaleFactorTestValue = textScale;
+              addTearDown(
+                tester.platformDispatcher.clearTextScaleFactorTestValue,
+              );
+              final app = await launch(tester, theme, size);
 
-          await screen.open(tester, app);
-          await tester.pump(searchDebounce);
-          await tester.pumpAndSettle();
+              await screen.open(tester, app);
+              await tester.pump(searchDebounce);
+              await tester.pumpAndSettle();
 
-          // Large text must fit. An overflow fails the test by itself,
-          // with a report of the widget that did not fit.
-          // Every button is at least 48 by 48 dp.
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          // Every button has a label that TalkBack reads.
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          // Text stands out from its background (WCAG AA).
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-          await closeTestDatabase(tester, db);
-        });
+              // Large text must fit. An overflow fails the test by itself,
+              // with a report of the widget that did not fit.
+              // Every button is at least 48 by 48 dp.
+              await expectLater(
+                tester,
+                meetsGuideline(androidTapTargetGuideline),
+              );
+              // Every button has a label that TalkBack reads.
+              await expectLater(
+                tester,
+                meetsGuideline(labeledTapTargetGuideline),
+              );
+              // Text stands out from its background (WCAG AA).
+              await expectLater(tester, meetsGuideline(textContrastGuideline));
+              await closeTestDatabase(tester, db);
+            },
+          );
+        }
       }
     }
   }

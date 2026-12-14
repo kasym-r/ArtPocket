@@ -22,16 +22,19 @@ const navDestinations = [
 ];
 
 /// The floating glass pill from design/reference/discover.html. The selected
-/// tab shows its icon and label, the others only an icon.
+/// tab shows its icon and label, the others only an icon. A vertical bar, for
+/// the side of a wide screen, has only icons.
 class PillNavBar extends StatelessWidget {
   const PillNavBar({
     required this.selectedIndex,
     required this.onSelected,
+    this.direction = Axis.horizontal,
     super.key,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final Axis direction;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +58,8 @@ class PillNavBar extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.xs),
-            child: Row(
+            child: Flex(
+              direction: direction,
               mainAxisSize: MainAxisSize.min,
               spacing: AppSpacing.sm,
               children: [
@@ -66,6 +70,9 @@ class PillNavBar extends StatelessWidget {
                     child: _NavItem(
                       destination: navDestinations[index],
                       selected: index == selectedIndex,
+                      showsLabel:
+                          index == selectedIndex &&
+                          direction == Axis.horizontal,
                       onTap: () => onSelected(index),
                     ),
                   ),
@@ -82,11 +89,13 @@ class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.destination,
     required this.selected,
+    required this.showsLabel,
     required this.onTap,
   });
 
   final NavDestination destination;
   final bool selected;
+  final bool showsLabel;
   final VoidCallback onTap;
 
   @override
@@ -107,7 +116,7 @@ class _NavItem extends StatelessWidget {
             minHeight: AppSizes.minTapTarget,
           ),
           padding: EdgeInsets.symmetric(
-            horizontal: selected ? AppSpacing.lg : 0,
+            horizontal: showsLabel ? AppSpacing.lg : 0,
           ),
           decoration: ShapeDecoration(
             // Fades the pill in and out instead of switching it.
@@ -126,7 +135,7 @@ class _NavItem extends StatelessWidget {
               ),
               // On a narrow phone with large text the label ends in "…"
               // instead of pushing the bar off the screen.
-              if (selected)
+              if (showsLabel)
                 Flexible(
                   child: Text(
                     destination.label,
@@ -147,7 +156,7 @@ class _NavItem extends StatelessWidget {
       selected: selected,
       label: destination.label,
       excludeSemantics: true,
-      child: selected
+      child: showsLabel
           ? item
           : Tooltip(
               message: destination.label,

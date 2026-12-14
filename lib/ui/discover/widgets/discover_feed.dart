@@ -2,6 +2,7 @@ import 'package:artpocket/ui/discover/discover_notifier.dart';
 import 'package:artpocket/ui/discover/discover_state.dart';
 import 'package:artpocket/ui/discover/widgets/artwork_grid.dart';
 import 'package:artpocket/ui/discover/widgets/daily_carousel.dart';
+import 'package:artpocket/ui/discover/widgets/discover_header.dart';
 import 'package:artpocket/ui/discover/widgets/topic_chips.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
 import 'package:artpocket/ui/widgets/skeletons.dart';
@@ -14,7 +15,7 @@ const _loadMoreDistance = 600.0;
 /// Proportions of the two skeleton cards shown while the next page loads.
 const _loadingCardRatio = 0.8;
 
-/// The feed: carousel, topic chips and the masonry grid in one scroll view.
+/// The feed: header, carousel, topic chips and the masonry grid in one scroll view.
 /// Pull down to refresh; scrolling near the end loads the next page.
 class DiscoverFeed extends ConsumerWidget {
   const DiscoverFeed({required this.state, super.key});
@@ -44,6 +45,13 @@ class DiscoverFeed extends ConsumerWidget {
           // Lets pull to refresh work even when the feed is short.
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            // Hides when scrolling down and comes back when scrolling up.
+            SliverFloatingHeader(
+              child: ColoredBox(
+                color: Theme.of(context).colorScheme.surface,
+                child: DiscoverHeader(refreshFailure: state.refreshFailure),
+              ),
+            ),
             const SliverToBoxAdapter(child: DailyCarousel()),
             const SliverToBoxAdapter(
               child: Padding(

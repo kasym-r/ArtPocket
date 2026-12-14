@@ -19,30 +19,37 @@ class CollectionDetailScreen extends ConsumerWidget {
     final collection = ref.watch(collectionProvider(collectionId));
     return Scaffold(
       appBar: AppBar(),
-      body: switch (collection) {
-        AsyncData(:final value?) => CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(child: CollectionHeader(collection: value)),
-            CollectionEntries(collectionId: collectionId),
-            const SliverToBoxAdapter(
-              child: SizedBox(height: AppSizes.scrollBottomPadding),
+      // In landscape the camera cutout is on the side.
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: switch (collection) {
+          AsyncData(:final value?) => CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: CollectionHeader(collection: value)),
+              CollectionEntries(collectionId: collectionId),
+              const SliverToBoxAdapter(
+                child: SizedBox(height: AppSizes.scrollBottomPadding),
+              ),
+            ],
+          ),
+          // The stream sends null once the collection is deleted.
+          AsyncData() => const EmptyView(
+            message: 'This collection no longer exists.',
+            icon: Icons.bookmarks_outlined,
+          ),
+          AsyncError(:final error) => ErrorView(
+            failure: toFailure(error),
+            onRetry: () => ref.invalidate(collectionProvider(collectionId)),
+          ),
+          _ => const Align(
+            alignment: Alignment.topCenter,
+            child: LinearProgressIndicator(
+              semanticsLabel: 'Loading collection',
             ),
-          ],
-        ),
-        // The stream sends null once the collection is deleted.
-        AsyncData() => const EmptyView(
-          message: 'This collection no longer exists.',
-          icon: Icons.bookmarks_outlined,
-        ),
-        AsyncError(:final error) => ErrorView(
-          failure: toFailure(error),
-          onRetry: () => ref.invalidate(collectionProvider(collectionId)),
-        ),
-        _ => const Align(
-          alignment: Alignment.topCenter,
-          child: LinearProgressIndicator(semanticsLabel: 'Loading collection'),
-        ),
-      },
+          ),
+        },
+      ),
     );
   }
 }

@@ -1,10 +1,7 @@
+import 'package:artpocket/ui/discover/widgets/carousel_layout.dart';
 import 'package:artpocket/ui/theme/app_dimens.dart';
 import 'package:artpocket/ui/widgets/skeletons.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Proportions of the carousel card, as in the real feed.
-const _carouselCardFraction = 0.85;
-const _carouselAspectRatio = 3 / 4;
 
 /// Chip placeholders of different widths, like real topic names.
 const _chipWidths = [112.0, 80.0, 96.0];
@@ -20,8 +17,6 @@ class DiscoverSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final cardWidth = width * _carouselCardFraction - AppSpacing.pageMargin;
     return Semantics(
       label: 'Loading artworks',
       excludeSemantics: true,
@@ -33,11 +28,7 @@ class DiscoverSkeleton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.section,
           children: [
-            SkeletonBox(
-              width: cardWidth,
-              height: cardWidth / _carouselAspectRatio,
-              radius: AppRadius.xl,
-            ),
+            const _CarouselSkeleton(),
             Row(
               spacing: AppSpacing.sm,
               children: [
@@ -60,6 +51,26 @@ class DiscoverSkeleton extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CarouselSkeleton extends StatelessWidget {
+  const _CarouselSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The carousel itself has no margins on the sides.
+        final pageWidth = constraints.maxWidth + 2 * AppSpacing.pageMargin;
+        final size = CarouselLayout.of(context, pageWidth).cardSize;
+        return SkeletonBox(
+          width: size.width,
+          height: size.height,
+          radius: AppRadius.xl,
+        );
+      },
     );
   }
 }
