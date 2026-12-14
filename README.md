@@ -78,7 +78,7 @@ lib/
 
 | Запрос | Зачем |
 |---|---|
-| `GET /artworks` | Лента и картина дня |
+| `GET /artworks/search?query[term][is_boosted]=true` | Лента и картина дня: избранное музея |
 | `GET /artworks/{id}` | Одна картина |
 | `GET /artworks/search` | Поиск |
 
@@ -110,7 +110,7 @@ flutter build apk --release
 
 | Тесты | Что проверяют | Команда |
 |---|---|---|
-| Unit: 78 | Репозитории, notifiers, миграцию базы | `flutter test test/unit` |
+| Unit: 82 | Репозитории, notifiers, миграцию базы | `flutter test test/unit` |
 | Widget: 63 | Экраны, темы, доступность | `flutter test test/widget` |
 | Интеграционный: 1 | Путь через 4 экрана | `flutter test integration_test` |
 
@@ -145,7 +145,7 @@ flutter build apk --release
 | Поиск с debounce | [search_notifier.dart](lib/ui/search/search_notifier.dart) |
 | Миграция базы v1 → v2 | [migration_test.dart](test/unit/migration_test.dart) |
 | Интеграционный тест | [app_flow_test.dart](integration_test/app_flow_test.dart) |
-| Release APK с именем и иконкой (подпись ещё проверяем) | [build.gradle.kts](android/app/build.gradle.kts) |
+| Подписанный release APK с именем и иконкой | [build.gradle.kts](android/app/build.gradle.kts) |
 
 ## Как шла работа
 

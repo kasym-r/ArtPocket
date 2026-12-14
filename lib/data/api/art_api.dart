@@ -7,15 +7,16 @@ part 'art_api.g.dart';
 /// The only artwork fields we ask the API for.
 const artworkFields =
     'id,title,artist_display,date_display,image_id,description,'
-    'medium_display,thumbnail,color';
+    'medium_display,thumbnail,color,term_titles';
 
 /// Art Institute of Chicago API. Retrofit generates the HTTP code.
 @RestApi()
 abstract class ArtApi {
   factory ArtApi(Dio dio) = _ArtApi;
 
-  @GET('artworks')
-  Future<ArtworkListResponse> getArtworks({
+  /// The museum's own highlights (`is_boosted`), not the whole raw catalogue.
+  @GET('artworks/search?query[term][is_boosted]=true')
+  Future<ArtworkListResponse> getHighlights({
     @Query('page') required int page,
     @Query('limit') required int limit,
     @Query('fields') String fields = artworkFields,

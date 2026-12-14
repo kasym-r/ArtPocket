@@ -55,11 +55,11 @@
 `lib/data/repositories/artwork_repository.dart`
 
 ```dart
-Future<void> fetchFeedPage(int page) async {
+Future<bool> fetchFeedPage(int page) async {
   final response = await _guard(
-    () => _api.getArtworks(page: page, limit: feedPageSize),
+    () => _api.getHighlights(page: page, limit: feedPageSize),
   );
-  final artworks = _withImages(response.data);
+  final artworks = _suitable(response.data);
   final firstOrder = (page - 1) * feedPageSize;
   await _db.transaction(() async {
     if (page == 1) await _clearFeedOrder();
@@ -67,6 +67,7 @@ Future<void> fetchFeedPage(int page) async {
       await _upsert(dto.toCompanion(feedOrder: firstOrder + index));
     }
   });
+  return response.data.length == feedPageSize;
 }
 
 Future<T> _guard<T>(Future<T> Function() request) async {
@@ -80,15 +81,16 @@ Future<T> _guard<T>(Future<T> Function() request) async {
   }
 }
 ```
-- Метод ничего не возвращает: результат идёт в базу.
+- Картины идут в базу, а не в ответ метода. Он возвращает только `bool`: есть ли ещё страницы.
+- `getHighlights` берёт избранное музея (`is_boosted`), а не весь каталог.
 - `_guard` превращает ошибку dio в наш `AppFailure`. Если пришёл неправильный JSON, это тоже `ServerFailure`.
 - `<T>` — generic: `_guard` подходит для любого запроса.
-- `_withImages` убирает картины без изображения.
+- `_suitable` убирает картины без изображения и с наготой (по тегам и тексту, `artwork_filter.dart`). Если музей её не описал, фильтр её не найдёт.
 - `firstOrder` — номер первой картины страницы, чтобы порядок был как в API.
 - Транзакция: сохраняется всё или ничего.
 - На первой странице `_clearFeedOrder` сбрасывает старый порядок. Сами картины остаются в базе.
 - `(index, dto)` — это record из Dart 3.
-- `_upsert` добавляет картину или обновляет её, если такой id уже есть. Поэтому нет дублей.
+- `_upsert` добавляет картину или обновляет её, если такой id уже есть. Поэтому один id не повторяется. Одинаковые картинки с разными id убирает `watchFeed`.
 - После записи `watchFeed()` сам отправит новый список на экран.
 
 ### 2. Notifier: поиск

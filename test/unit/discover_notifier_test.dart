@@ -92,6 +92,16 @@ void main() {
     expect(api.callCount, callsBefore + 1);
   });
 
+  test('loadMore stops after the last page', () async {
+    await waitFor<DiscoverData>();
+    await notifier().refresh();
+    final callsBefore = api.callCount;
+
+    await notifier().loadMore();
+
+    expect(api.callCount, callsBefore);
+  });
+
   test('refreshes after a break only if the data is old', () async {
     await waitFor<DiscoverData>();
     await notifier().refresh();

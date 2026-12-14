@@ -27,13 +27,41 @@ void main() {
     test('stores the page in API order and skips missing images', () async {
       api.artworks = [
         artworkDto(3),
-        artworkDto(2, imageId: null),
+        artworkDto(2, hasImage: false),
         artworkDto(1),
       ];
 
       await repository.fetchFeedPage(1);
 
       expect(await feedIds(), [3, 1]);
+    });
+
+    test('skips nudity found in the tags or in the texts', () async {
+      api.artworks = [
+        artworkDto(1, termTitles: ['painting', 'nudes']),
+        artworkDto(2, title: 'Naked Woman'),
+        artworkDto(3, title: 'Water Lilies'),
+      ];
+
+      await repository.fetchFeedPage(1);
+
+      expect(await feedIds(), [3]);
+    });
+
+    test('shows the same image only once, also across pages', () async {
+      api.artworks = [
+        for (var id = 1; id <= feedPageSize; id++) artworkDto(id),
+        artworkDto(100, imageId: 'image-1'),
+        artworkDto(101),
+      ];
+
+      await repository.fetchFeedPage(1);
+      await repository.fetchFeedPage(2);
+
+      expect(await feedIds(), [
+        for (var id = 1; id <= feedPageSize; id++) id,
+        101,
+      ]);
     });
 
     test('the second page is added after the first', () async {
@@ -106,6 +134,15 @@ void main() {
 
       expect(ids(await repository.search('blue')), [5, 1]);
       expect(await repository.watchArtwork(5).first, isNotNull);
+    });
+
+    test('skips nudity', () async {
+      api.artworks = [
+        artworkDto(1, title: 'Blue nude'),
+        artworkDto(2, title: 'Blue sky'),
+      ];
+
+      expect(ids(await repository.search('blue')), [2]);
     });
 
     test('does not add results to the feed', () async {

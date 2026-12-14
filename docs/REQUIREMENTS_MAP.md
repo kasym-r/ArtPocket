@@ -37,14 +37,14 @@
 | Поиск с debounce, старые результаты остаются | `ui/search/search_notifier.dart`, `ui/search/search_screen.dart` | `unit/search_notifier_test.dart` | A4, B4 | done |
 | Миграция базы v1 → v2 | `data/db/app_database.dart`, `ui/collections/widgets/note_sheet.dart` | `unit/migration_test.dart` | A3, B3 | done |
 | Интеграционный тест через 4 экрана | `integration_test/app_flow_test.dart` | сам тест | A5 | done (пройден в `flutter-tester`, на Android ещё не запускали) |
-| Подписанный APK, имя и иконка | `android/app/build.gradle.kts`, `android/app/src/main/AndroidManifest.xml`, `flutter_launcher_icons.yaml` | `apksigner verify --print-certs` показывает наш сертификат | A1, A5 | planned (имя, иконка и настройка подписи готовы, APK ещё не собран) |
+| Подписанный APK, имя и иконка | `android/app/build.gradle.kts`, `android/app/src/main/AndroidManifest.xml`, `flutter_launcher_icons.yaml` | `apksigner verify --print-certs` показывает наш сертификат | A1, A5 | done (APK собран и подписан нашим ключом; установка на телефон: вручную) |
 | Если успеем: список и детали рядом на 600+ dp | `ui/discover/discover_adaptive.dart` | `widget/adaptive_layout_test.dart` | после A5 | not done |
 
 ## Качество кода и репозиторий
 
 | Требование | Где | Проверка | Статус |
 |---|---|---|---|
-| 5+ unit-тестов | `test/unit/` | `flutter test test/unit` | done (78) |
+| 5+ unit-тестов | `test/unit/` | `flutter test test/unit` | done (82) |
 | 3+ UI-теста | `test/widget/` | `flutter test test/widget` | done (63) |
 | Статический анализ | `analysis_options.yaml` | `flutter analyze`: 0 проблем | done |
 | Нет HTTP и SQL в экранах | `lib/ui/` | `grep -rE "package:(dio\|retrofit\|drift\|shared_preferences)" lib/ui` ничего не находит | done |

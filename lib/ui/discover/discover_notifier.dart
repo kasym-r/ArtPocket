@@ -26,6 +26,7 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
   AppFailure? _failure;
   DateTime? _lastRefresh;
   int _nextPage = 1;
+  bool _hasMore = true;
 
   ArtworkRepository get _artworks => ref.read(artworkRepositoryProvider);
 
@@ -47,7 +48,7 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
     _refreshing = true;
     _updateState();
     try {
-      await _artworks.fetchFeedPage(1);
+      _hasMore = await _artworks.fetchFeedPage(1);
       _items = await _artworks.watchFeed().first;
       _failure = null;
       _nextPage = 2;
@@ -77,10 +78,11 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
     if (_refreshing || _loadingMore) return;
     // Page 1 was never downloaded in this session, e.g. the app was offline.
     if (_nextPage == 1) return refresh();
+    if (!_hasMore) return;
     _loadingMore = true;
     _updateState();
     try {
-      await _artworks.fetchFeedPage(_nextPage);
+      _hasMore = await _artworks.fetchFeedPage(_nextPage);
       _failure = null;
       _nextPage++;
     } on AppFailure catch (failure) {

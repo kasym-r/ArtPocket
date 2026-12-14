@@ -15,6 +15,7 @@ class ArtworkDto {
     this.mediumDisplay,
     this.thumbnail,
     this.color,
+    this.termTitles,
   });
 
   factory ArtworkDto.fromJson(Map<String, dynamic> json) =>
@@ -29,6 +30,9 @@ class ArtworkDto {
   final String? mediumDisplay;
   final ThumbnailDto? thumbnail;
   final ColorDto? color;
+
+  /// The museum's tags, e.g. "landscapes".
+  final List<String>? termTitles;
 }
 
 /// Image size, alternative text and a tiny base64 preview ([lqip]).

@@ -27,23 +27,27 @@ Future<void> closeTestDatabase(WidgetTester tester, AppDatabase db) async {
   await db.close();
 }
 
-/// Builds an artwork as the API would send it.
+/// Builds an artwork as the API would send it. Every artwork has its own
+/// image, unless [imageId] is given; [hasImage] false means no image.
 ArtworkDto artworkDto(
   int id, {
   String? title,
   String? artist = 'Claude Monet\nFrench, 1840–1926',
-  String? imageId = 'image',
+  String? imageId,
+  bool hasImage = true,
+  List<String> termTitles = const [],
 }) {
   return ArtworkDto(
     id: id,
     title: title ?? 'Artwork $id',
     artistDisplay: artist,
     dateDisplay: '1906',
-    imageId: imageId,
+    imageId: hasImage ? imageId ?? 'image-$id' : null,
     description: '<p>A quiet pond.</p>',
     mediumDisplay: 'Oil on canvas',
     thumbnail: const ThumbnailDto(altText: 'A pond', width: 800, height: 1000),
     color: const ColorDto(hue: 197, saturation: 41, lightness: 37),
+    termTitles: termTitles,
   );
 }
 
@@ -58,7 +62,7 @@ class FakeArtApi implements ArtApi {
   int callCount = 0;
 
   @override
-  Future<ArtworkListResponse> getArtworks({
+  Future<ArtworkListResponse> getHighlights({
     required int page,
     required int limit,
     String fields = artworkFields,

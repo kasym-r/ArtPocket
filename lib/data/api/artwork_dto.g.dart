@@ -20,6 +20,9 @@ ArtworkDto _$ArtworkDtoFromJson(Map<String, dynamic> json) => ArtworkDto(
   color: json['color'] == null
       ? null
       : ColorDto.fromJson(json['color'] as Map<String, dynamic>),
+  termTitles: (json['term_titles'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
 );
 
 ThumbnailDto _$ThumbnailDtoFromJson(Map<String, dynamic> json) => ThumbnailDto(

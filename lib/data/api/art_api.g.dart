@@ -21,7 +21,7 @@ class _ArtApi implements ArtApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ArtworkListResponse> getArtworks({
+  Future<ArtworkListResponse> getHighlights({
     required int page,
     required int limit,
     String fields = artworkFields,
@@ -38,7 +38,7 @@ class _ArtApi implements ArtApi {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'artworks',
+            'artworks/search?query[term][is_boosted]=true',
             queryParameters: queryParameters,
             data: _data,
           )

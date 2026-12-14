@@ -5,6 +5,7 @@ import 'package:artpocket/data/api/artwork_dto.dart';
 import 'package:artpocket/data/app_failure.dart';
 import 'package:artpocket/data/db/app_database.dart';
 import 'package:artpocket/data/models/artwork.dart';
+import 'package:artpocket/data/repositories/artwork_filter.dart';
 import 'package:artpocket/data/repositories/artwork_mapper.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
@@ -14,8 +15,9 @@ const _searchLimit = 30;
 const _sameArtistLimit = 10;
 const _recentPicksLimit = 3;
 
-/// The daily artwork is chosen from the first 100 pages of the API.
-const _dailyPickPages = 100;
+/// The daily artwork is chosen from the first 20 pages of the highlights.
+/// The museum has about 425 of them, which is 22 pages.
+const _dailyPickPages = 20;
 const _notFoundStatus = 404;
 
 /// Offline-first artworks: the API writes into the database, and the app reads
@@ -28,20 +30,22 @@ class ArtworkRepository {
   final AppDatabase _db;
   final Random _random;
 
-  /// The Discover feed. Emits a new list after every change in the database.
+  /// The Discover feed without repeated images. Emits a new list after every
+  /// change in the database.
   Stream<List<Artwork>> watchFeed() {
     final query = _db.select(_db.artworks)
       ..where((row) => row.feedOrder.isNotNull())
       ..orderBy([(row) => OrderingTerm.asc(row.feedOrder)]);
-    return query.watch().map(_toModels);
+    return query.watch().map((rows) => _toModels(rows).withoutRepeatedImages());
   }
 
   /// Downloads one feed page into the database. Page 1 starts a new feed.
-  Future<void> fetchFeedPage(int page) async {
+  /// Returns false if this was the last page.
+  Future<bool> fetchFeedPage(int page) async {
     final response = await _guard(
-      () => _api.getArtworks(page: page, limit: feedPageSize),
+      () => _api.getHighlights(page: page, limit: feedPageSize),
     );
-    final artworks = _withImages(response.data);
+    final artworks = _suitable(response.data);
     final firstOrder = (page - 1) * feedPageSize;
     await _db.transaction(() async {
       if (page == 1) await _clearFeedOrder();
@@ -49,6 +53,7 @@ class ArtworkRepository {
         await _upsert(dto.toCompanion(feedOrder: firstOrder + index));
       }
     });
+    return response.data.length == feedPageSize;
   }
 
   /// One artwork. Emits null while it is not stored.
@@ -70,7 +75,7 @@ class ArtworkRepository {
       final response = await _guard(
         () => _api.searchArtworks(query: query, page: 1, limit: _searchLimit),
       );
-      final artworks = _withImages(response.data);
+      final artworks = _suitable(response.data);
       await _db.transaction(() async {
         for (final dto in artworks) {
           await _upsert(dto.toCompanion());
@@ -114,9 +119,9 @@ class ArtworkRepository {
   Future<Artwork> pickDailyArtwork() async {
     final page = _random.nextInt(_dailyPickPages) + 1;
     final response = await _guard(
-      () => _api.getArtworks(page: page, limit: feedPageSize),
+      () => _api.getHighlights(page: page, limit: feedPageSize),
     );
-    final artworks = _withImages(response.data);
+    final artworks = _suitable(response.data);
     if (artworks.isEmpty) throw const NotFoundFailure();
     final picked = artworks[_random.nextInt(artworks.length)];
     await _upsert(picked.toCompanion(pickedAt: DateTime.now()));
@@ -152,8 +157,8 @@ class ArtworkRepository {
     return _toModels(await select.get());
   }
 
-  List<ArtworkDto> _withImages(List<ArtworkDto> artworks) =>
-      artworks.where((dto) => dto.imageId != null).toList();
+  List<ArtworkDto> _suitable(List<ArtworkDto> artworks) =>
+      artworks.where((dto) => dto.isSuitable).toList();
 
   List<Artwork> _toModels(List<ArtworkRow> rows) => [
     for (final row in rows) row.toModel(),
